@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B9E4B">
+<title>Minhas Compras</title>
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #1B9E4B; --verde-esc: #137A39; --verde-claro: #E3F7EA;
+    --laranja: #FF8A00; --laranja-claro: #FFF1DE;
+    --azul: #1E6FD9; --azul-claro: #E4EEFC;
+    --vermelho: #E0453A; --vermelho-claro: #FDE7E5;
+    --fundo: #FFF8EC; --cartao: #FFFFFF; --texto: #1F2A24; --suave: #5D6B63; --linha: #EADFCB;
+    --sombra: 0 4px 0 rgba(0,0,0,.06), 0 8px 24px rgba(60,40,0,.08);
+    --raio: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--fundo); color: var(--texto);
+    font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 19px; font-weight: 700; }
+  body { min-height: 100vh; overscroll-behavior-y: contain; }
+  button { font-family: inherit; font-weight: 800; border: 0; cursor: pointer; color: inherit; }
+  input { font-family: inherit; font-weight: 800; }
+  .app { max-width: 560px; margin: 0 auto; padding: 0 16px 170px; min-height: 100vh; }
+
+  /* ---------- Topo ---------- */
+  .topo { position: sticky; top: 0; z-index: 20; background: var(--fundo); padding: 14px 0 10px;
+    display: flex; align-items: center; gap: 10px; }
+  .topo h1 { font-size: 24px; margin: 0; flex: 1; font-weight: 900; line-height: 1.1; }
+  .topo h1 small { display: block; font-size: 14px; color: var(--suave); font-weight: 700; }
+  .btn-redondo { width: 54px; height: 54px; border-radius: 50%; background: var(--cartao); box-shadow: var(--sombra);
+    font-size: 26px; display: grid; place-items: center; flex: none; }
+  .btn-redondo:active { transform: scale(.94); }
+  .status { font-size: 13px; color: var(--suave); display: flex; align-items: center; gap: 4px; }
+
+  /* ---------- Cartões e botões ---------- */
+  .cartao { background: var(--cartao); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px; margin: 12px 0; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 64px;
+    border-radius: 20px; font-size: 21px; padding: 12px 18px; box-shadow: 0 5px 0 rgba(0,0,0,.15); transition: transform .08s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn-laranja { background: var(--laranja); color: #fff; }
+  .btn-azul { background: var(--azul); color: #fff; }
+  .btn-branco { background: #fff; color: var(--texto); box-shadow: 0 5px 0 var(--linha); border: 2px solid var(--linha); }
+  .btn-vermelho { background: var(--vermelho-claro); color: var(--vermelho); box-shadow: 0 5px 0 #F5C6C1; }
+  .linha-btns { display: flex; gap: 12px; margin-top: 16px; }
+  .linha-btns > * { flex: 1; }
+  .dica { color: var(--suave); font-size: 16px; text-align: center; margin: 8px 0; }
+
+  /* ---------- Início ---------- */
+  .ola { font-size: 30px; font-weight: 900; margin: 18px 0 4px; }
+  .pergunta { font-size: 21px; color: var(--suave); margin: 0 0 8px; }
+  .escolha { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 22px;
+    border-radius: 26px; margin: 14px 0; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+  .escolha:active { transform: translateY(3px); }
+  .escolha .ic { font-size: 58px; line-height: 1; background: rgba(255,255,255,.22); border-radius: 22px; width: 88px; height: 88px; display: grid; place-items: center; flex: none; }
+  .escolha b { display: block; font-size: 28px; font-weight: 900; }
+  .escolha span { display: block; font-size: 17px; opacity: .95; }
+  .escolha .seta { margin-left: auto; font-size: 34px; }
+  .esc-semana { background: linear-gradient(135deg, #22B358, #138A3D); }
+  .esc-mes { background: linear-gradient(135deg, #FF9F1C, #F07400); }
+  .titulo-sec { font-size: 20px; font-weight: 900; margin: 26px 4px 6px; display: flex; align-items: center; gap: 8px; }
+  .hist { display: flex; align-items: center; gap: 14px; width: 100%; background: #fff; border-radius: 18px; padding: 14px 16px;
+    margin: 10px 0; box-shadow: var(--sombra); text-align: left; }
+  .hist .ic { font-size: 32px; }
+  .hist .info { flex: 1; }
+  .hist .info b { display: block; font-size: 18px; }
+  .hist .info span { font-size: 15px; color: var(--suave); }
+  .hist .val { text-align: right; font-size: 18px; color: var(--verde-esc); }
+  .hist .val small { display: block; font-size: 13px; color: var(--laranja); }
+
+  /* ---------- Progresso ---------- */
+  .progresso { background: var(--cartao); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px 18px; margin: 4px 0 12px; }
+  .prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .prog-top b { font-size: 22px; }
+  .barra { height: 22px; background: #F1E8D6; border-radius: 99px; overflow: hidden; margin: 10px 0 12px; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #2BC764, var(--verde)); border-radius: 99px; transition: width .5s cubic-bezier(.2,1.4,.4,1); }
+  .valores { display: flex; gap: 10px; }
+  .valores div { flex: 1; border-radius: 16px; padding: 10px 12px; }
+  .valores small { display: block; font-size: 14px; color: var(--suave); }
+  .valores strong { font-size: 22px; font-weight: 900; }
+  .v-gasto { background: var(--azul-claro); } .v-gasto strong { color: var(--azul); }
+  .v-eco { background: var(--laranja-claro); } .v-eco strong { color: #C25E00; }
+
+  /* ---------- Sugestões ---------- */
+  .sugs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .sugs::-webkit-scrollbar { display: none; }
+  .sug { flex: none; background: #fff; border: 2px dashed #CDBF9F; border-radius: 18px; padding: 8px 12px; display: flex;
+    flex-direction: column; align-items: center; min-width: 84px; font-size: 14px; }
+  .sug .e { font-size: 34px; line-height: 1.1; }
+  .sug:active { transform: scale(.94); }
+
+  /* ---------- Itens ---------- */
+  .item { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 22px; padding: 12px 12px 12px 14px;
+    margin: 10px 0; box-shadow: var(--sombra); border: 3px solid transparent; user-select: none; -webkit-user-select: none;
+    transition: transform .15s, background .2s; cursor: pointer; }
+  .item:active { transform: scale(.98); }
+  .item .fig { font-size: 46px; width: 64px; height: 64px; display: grid; place-items: center; background: var(--fundo); border-radius: 18px; flex: none; }
+  .item .txt { flex: 1; min-width: 0; }
+  .item .nome { font-size: 22px; font-weight: 900; line-height: 1.15; word-wrap: break-word; }
+  .item .qtd { display: inline-block; margin-top: 4px; background: var(--azul-claro); color: var(--azul); padding: 3px 12px; border-radius: 99px; font-size: 17px; }
+  .item .preco { display: inline-block; margin-top: 4px; margin-left: 4px; background: var(--verde-claro); color: var(--verde-esc); padding: 3px 10px; border-radius: 99px; font-size: 16px; }
+  .item .eco { display: inline-block; margin-top: 4px; margin-left: 4px; background: var(--laranja-claro); color: #C25E00; padding: 3px 10px; border-radius: 99px; font-size: 15px; }
+  .item .por { font-size: 13px; color: var(--suave); margin-top: 3px; }
+  .item .editar { width: 52px; height: 52px; border-radius: 16px; background: var(--fundo); font-size: 24px; flex: none; }
+  .item .check { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #CFC3A8; background: #fff; flex: none;
+    display: grid; place-items: center; font-size: 32px; color: transparent; transition: all .2s; }
+  .item.ok { background: #F1FBF4; border-color: #BDE9CB; }
+  .item.ok .nome { color: var(--verde-esc); }
+  .item.ok .check { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .item.pop { animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .vazio { text-align: center; padding: 30px 10px; color: var(--suave); }
+  .vazio .e { font-size: 80px; }
+  .vazio b { display: block; font-size: 23px; color: var(--texto); margin: 8px 0; }
+
+  /* ---------- Barra de baixo ---------- */
+  .baixo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(255,248,236,0), var(--fundo) 30%); }
+  .baixo-in { max-width: 560px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .lado { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; background: none; }
+  .lado .c { width: 62px; height: 62px; border-radius: 20px; background: #fff; box-shadow: var(--sombra); display: grid; place-items: center; font-size: 28px; }
+  .mic { width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF6B5E, #E0352A);
+    color: #fff; font-size: 50px; box-shadow: 0 8px 0 #A8231B, 0 14px 30px rgba(224,53,42,.4); display: grid; place-items: center;
+    position: relative; margin-bottom: 6px; }
+  .mic:active { transform: translateY(4px); box-shadow: 0 4px 0 #A8231B; }
+  .mic::after { content: 'FALAR'; position: absolute; bottom: -26px; font-size: 15px; color: var(--vermelho); font-weight: 900; letter-spacing: 1px; }
+  .mic::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 4px solid rgba(224,53,42,.3); animation: onda 2s infinite; }
+  @keyframes onda { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+
+  /* ---------- Ouvindo ---------- */
+  .ouvindo { position: fixed; inset: 0; z-index: 80; background: rgba(20,30,25,.92); color: #fff; display: none;
+    flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  .ouvindo.on { display: flex; }
+  .ouvindo .grande { width: 170px; height: 170px; border-radius: 50%; background: #E0352A; display: grid; place-items: center; font-size: 80px;
+    animation: pulsa 1.1s infinite; box-shadow: 0 0 0 0 rgba(224,53,42,.6); }
+  @keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(255,107,94,.7); } 70% { box-shadow: 0 0 0 40px rgba(255,107,94,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,94,0); } }
+  .ouvindo h2 { font-size: 32px; margin: 34px 0 8px; }
+  .ouvindo p { font-size: 19px; opacity: .85; margin: 4px 0; }
+  .ouvindo .falado { min-height: 70px; font-size: 26px; margin: 18px 0; color: #FFE08A; }
+  .ouvindo .btn { max-width: 320px; }
+
+  /* ---------- Folha (de baixo para cima) ---------- */
+  .veu { position: fixed; inset: 0; background: rgba(20,30,25,.5); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .veu.on { opacity: 1; pointer-events: auto; }
+  .folha { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.9,.3,1); }
+  .folha.on { transform: translateY(0); }
+  .folha-in { max-width: 560px; margin: 0 auto; background: var(--fundo); border-radius: 30px 30px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+    max-height: 92vh; overflow-y: auto; }
+  .alca { width: 60px; height: 6px; background: #D8CCB2; border-radius: 9px; margin: 4px auto 12px; }
+  .folha h2 { font-size: 26px; margin: 4px 0 12px; text-align: center; font-weight: 900; }
+  .rotulo { font-size: 18px; margin: 18px 4px 8px; color: var(--suave); }
+  .campo { display: flex; gap: 10px; align-items: center; }
+  .campo input { flex: 1; min-width: 0; height: 66px; font-size: 24px; border: 3px solid var(--linha); border-radius: 18px; padding: 0 16px; background: #fff; color: var(--texto); outline: none; }
+  .campo input:focus { border-color: var(--azul); }
+  .btn-mic-p { width: 66px; height: 66px; border-radius: 18px; background: var(--vermelho); color: #fff; font-size: 30px; flex: none; box-shadow: 0 4px 0 #A8231B; }
+  .stepper { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 22px; padding: 8px; box-shadow: var(--sombra); }
+  .stepper button { width: 72px; height: 72px; border-radius: 18px; font-size: 40px; line-height: 1; flex: none; }
+  .stepper .menos { background: var(--vermelho-claro); color: var(--vermelho); }
+  .stepper .mais { background: var(--verde-claro); color: var(--verde-esc); }
+  .stepper .num { flex: 1; text-align: center; }
+  .stepper .num b { display: block; font-size: 40px; font-weight: 900; line-height: 1; }
+  .stepper .num span { font-size: 17px; color: var(--suave); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 99px; background: #fff; border: 2px solid var(--linha); font-size: 17px; min-height: 48px; }
+  .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .fig-grande { font-size: 76px; width: 116px; height: 116px; margin: 0 auto; display: grid; place-items: center; background: #fff; border-radius: 30px; box-shadow: var(--sombra); position: relative; }
+  .fig-grande small { position: absolute; bottom: -8px; right: -8px; font-size: 22px; background: var(--azul); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .grade-emoji { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+  .grade-emoji button { font-size: 36px; height: 62px; background: #fff; border-radius: 16px; box-shadow: var(--sombra); }
+  .duas-op { display: flex; gap: 10px; }
+  .duas-op button { flex: 1; min-height: 76px; border-radius: 20px; background: #fff; border: 3px solid var(--linha); font-size: 18px; padding: 8px; line-height: 1.2; }
+  .duas-op button.on { border-color: var(--verde); background: var(--verde-claro); color: var(--verde-esc); }
+  .duas-op button .e { display: block; font-size: 30px; }
+  .resultado { background: #fff; border-radius: 20px; padding: 14px 16px; margin-top: 16px; box-shadow: var(--sombra); }
+  .resultado div { display: flex; justify-content: space-between; font-size: 20px; padding: 4px 0; }
+  .resultado .eco-txt { color: #C25E00; }
+  .aviso { background: var(--laranja-claro); color: #8A4A00; border-radius: 14px; padding: 10px 14px; font-size: 16px; margin-top: 10px; }
+
+  /* ---------- Resumo ---------- */
+  .festa { text-align: center; padding: 20px 0 6px; }
+  .festa .e { font-size: 96px; line-height: 1; animation: pula 1s ease infinite alternate; }
+  @keyframes pula { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-12px) rotate(6deg); } }
+  .festa h2 { font-size: 32px; margin: 12px 0 4px; font-weight: 900; }
+  .big-num { display: flex; gap: 12px; margin: 14px 0; }
+  .big-num div { flex: 1; border-radius: 22px; padding: 16px 12px; text-align: center; }
+  .big-num small { display: block; font-size: 16px; }
+  .big-num strong { display: block; font-size: 30px; font-weight: 900; margin-top: 4px; }
+  .big-num .e { font-size: 38px; }
+  .linha-res { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 2px dashed var(--linha); }
+  .linha-res:last-child { border-bottom: 0; }
+  .linha-res .e { font-size: 32px; }
+  .linha-res .n { flex: 1; }
+  .linha-res .n small { display: block; color: var(--suave); font-size: 15px; }
+  .linha-res .v { text-align: right; }
+  .linha-res .v small { display: block; color: #C25E00; font-size: 14px; }
+  .faltou { opacity: .55; }
+
+  /* ---------- Avisos rápidos ---------- */
+  .toast { position: fixed; left: 50%; bottom: 190px; transform: translateX(-50%) translateY(20px); z-index: 90; background: #1F2A24; color: #fff;
+    border-radius: 18px; padding: 14px 18px; font-size: 18px; display: flex; align-items: center; gap: 14px; opacity: 0; pointer-events: none;
+    transition: all .25s; max-width: calc(100% - 32px); width: max-content; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .folha.on ~ .toast { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast button { background: #FFD25E; color: #1F2A24; border-radius: 12px; padding: 10px 14px; font-size: 16px; flex: none; }
+  canvas#confete { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+  .carregando { display: grid; place-items: center; min-height: 80vh; text-align: center; }
+  .carregando .e { font-size: 90px; animation: pula .6s ease infinite alternate; }
+  .setup { padding-top: 30px; text-align: center; }
+  .setup .e { font-size: 100px; }
+  .setup h1 { font-size: 34px; margin: 10px 0; font-weight: 900; }
+  .setup .campo input { text-align: center; }
+  .codigo input { letter-spacing: 12px; font-size: 36px; }
+  .link { background: none; color: var(--azul); text-decoration: underline; font-size: 16px; padding: 14px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="carregando"><div><div class="e">🛒</div><p>Carregando...</p></div></div></div>
+
+<div class="ouvindo" id="ouvindo">
+  <div class="grande">🎤</div>
+  <h2 id="ouvTitulo">Pode falar!</h2>
+  <p id="ouvDica">Exemplo: "duas caixas de leite"</p>
+  <div class="falado" id="ouvTexto"></div>
+  <button class="btn btn-branco" data-acao="pararOuvir">✋ Parar</button>
+</div>
+
+<div class="veu" id="veu" data-acao="fecharFolha"></div>
+<div class="folha" id="folha"><div class="folha-in" id="folhaIn"></div></div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" style="display:none"></button></div>
+<canvas id="confete"></canvas>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO
+   - Se o app abrir pelo link do Google Apps Script, NÃO precisa mexer.
+   - Se hospedar este arquivo em outro site (ex.: GitHub Pages), cole aqui
+     o link que termina em /exec.
+   ===================================================================== */
+const API_URL = (window.MC_CONFIG && window.MC_CONFIG.link || '').trim();
+
+/* ====================== DADOS DE APOIO ====================== */
+const UNIDADES = [
+  { id: 'un', s: 'unidade', p: 'unidades', passo: 1 },
+  { id: 'kg', s: 'quilo', p: 'quilos', passo: 0.5 },
+  { id: 'pacote', s: 'pacote', p: 'pacotes', passo: 1 },
+  { id: 'caixa', s: 'caixa', p: 'caixas', passo: 1 },
+  { id: 'L', s: 'litro', p: 'litros', passo: 1 },
+  { id: 'lata', s: 'lata', p: 'latas', passo: 1 },
+  { id: 'garrafa', s: 'garrafa', p: 'garrafas', passo: 1 },
+  { id: 'dúzia', s: 'dúzia', p: 'dúzias', passo: 1 },
+  { id: 'g', s: 'grama', p: 'gramas', passo: 100 },
+  { id: 'saco', s: 'saco', p: 'sacos', passo: 1 },
+  { id: 'fardo', s: 'fardo', p: 'fardos', passo: 1 },
+  { id: 'pote', s: 'pote', p: 'potes', passo: 1 },
+  { id: 'bandeja', s: 'bandeja', p: 'bandejas', passo: 1 },
+  { id: 'maço', s: 'maço', p: 'maços', passo: 1 },
+  { id: 'rolo', s: 'rolo', p: 'rolos', passo: 1 },
+  { id: 'vidro', s: 'vidro', p: 'vidros', passo: 1 },
+  { id: 'barra', s: 'barra', p: 'barras', passo: 1 },
+  { id: 'frasco', s: 'frasco', p: 'frascos', passo: 1 },
+  { id: 'pé', s: 'pé', p: 'pés', passo: 1 },
+  { id: 'cacho', s: 'cacho', p: 'cachos', passo: 1 },
+  { id: 'galão', s: 'galão', p: 'galões', passo: 1 }
+];
+const UNID_FALADA = {
+  unidade: 'un', unidades: 'un', un: 'un', und: 'un',
+  quilo: 'kg', quilos: 'kg', kilo: 'kg', kilos: 'kg', kg: 'kg', quilograma: 'kg', quilogramas: 'kg',
+  grama: 'g', gramas: 'g', g: 'g', gr: 'g',
+  litro: 'L', litros: 'L', l: 'L', lt: 'L',
+  pacote: 'pacote', pacotes: 'pacote', pacotinho: 'pacote', pacotinhos: 'pacote', embalagem: 'pacote',
+  caixa: 'caixa', caixas: 'caixa', caixinha: 'caixa', caixinhas: 'caixa',
+  lata: 'lata', latas: 'lata', latinha: 'lata', latinhas: 'lata',
+  garrafa: 'garrafa', garrafas: 'garrafa', garrafinha: 'garrafa', garrafinhas: 'garrafa',
+  duzia: 'dúzia', duzias: 'dúzia', saco: 'saco', sacos: 'saco', saquinho: 'saco', saquinhos: 'saco',
+  fardo: 'fardo', fardos: 'fardo', pote: 'pote', potes: 'pote', potinho: 'pote',
+  bandeja: 'bandeja', bandejas: 'bandeja', maco: 'maço', macos: 'maço', rolo: 'rolo', rolos: 'rolo',
+  vidro: 'vidro', vidros: 'vidro', barra: 'barra', barras: 'barra', frasco: 'frasco', frascos: 'frasco',
+  pe: 'pé', pes: 'pé', cacho: 'cacho', cachos: 'cacho', galao: 'galão', galoes: 'galão'
+};
+const NUMEROS = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9,
+  dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
+  vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90,
+  cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+  quinhentos: 500, quinhentas: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900 };
+const ENCHE = ['eu', 'quero', 'queria', 'preciso', 'precisa', 'precisamos', 'comprar', 'compra', 'coloca', 'coloque', 'colocar',
+  'adiciona', 'adicione', 'adicionar', 'anota', 'anote', 'bota', 'bote', 'botar', 'poe', 'ponha', 'mais', 'tambem', 'ai', 'la',
+  'tem', 'que', 'e', 'ok', 'entao', 'agora', 'vou', 'levar', 'pegar', 'pega'];
+
+// Figuras dos produtos (do mais específico para o mais geral)
+const FIGURAS = [
+  ['leite condensado|creme de leite|milho|ervilha|sardinha|atum|extrato|molho de tomate|molho|seleta|palmito', '🥫'],
+  ['leite em po', '🥛'], ['leite', '🥛'], ['iogurte|danone|coalhada|bebida lactea', '🥣'],
+  ['queijo|requeijao|mussarela|muçarela|parmesao|ricota', '🧀'], ['manteiga|margarina', '🧈'],
+  ['ovo|ovos', '🥚'], ['pao de forma|pao|paes|bisnaguinha|torrada', '🍞'], ['bolo|cuca', '🍰'], ['biscoito|bolacha|cookie|rosquinha', '🍪'],
+  ['papel higienico|papel toalha|guardanapo', '🧻'], ['fralda|lenco umedecido', '👶'], ['absorvente', '🌸'],
+  ['agua sanitaria|desinfetante|alvejante|cloro|limpador|multiuso|veja|lustra moveis|alcool', '🧴'],
+  ['sabao em po|sabao liquido|amaciante|lava roupa|omo', '🧺'], ['detergente|lava loucas', '🫧'], ['esponja|bombril|palha de aco', '🧽'],
+  ['sabonete', '🧼'], ['shampoo|xampu|condicionador|creme de cabelo', '🧴'], ['pasta de dente|creme dental|escova de dente|fio dental', '🪥'],
+  ['desodorante|perfume', '🌬️'], ['saco de lixo|sacos de lixo', '🗑️'], ['vassoura|rodo|pano de chao', '🧹'],
+  ['agua de coco', '🥥'], ['agua', '💧'], ['refrigerante|coca|guarana|fanta|soda', '🥤'], ['suco|refresco|tang', '🧃'],
+  ['cerveja|chopp', '🍺'], ['vinho', '🍷'], ['cafe', '☕'], ['cha|mate', '🍵'], ['achocolatado|nescau|toddy|chocolate', '🍫'],
+  ['arroz', '🍚'], ['feijao', '🫘'], ['macarrao|espaguete|miojo|lasanha|massa', '🍝'], ['farinha|fuba|polvilho|aveia|trigo|maizena|amido', '🌾'],
+  ['acucar|adocante', '🍬'], ['sal', '🧂'], ['oleo|azeite', '🫗'], ['vinagre', '🍶'], ['tempero|caldo|alho|colorau|oregano|pimenta do reino|cominho', '🧄'],
+  ['cereal|sucrilhos|granola', '🥣'], ['pipoca', '🍿'], ['bala|chiclete|doce|pirulito', '🍭'], ['sorvete|picole', '🍦'], ['geleia|mel', '🍯'],
+  ['frango|peito de frango|coxa|asa|sobrecoxa|galinha', '🍗'], ['carne moida|carne|bife|alcatra|patinho|picanha|costela|acem|musculo|figado', '🥩'],
+  ['linguica|salsicha|calabresa|bacon|presunto|mortadela|salame|apresuntado|peito de peru', '🥓'], ['hamburguer', '🍔'], ['pizza', '🍕'],
+  ['peixe|tilapia|salmao|merluza|bacalhau', '🐟'], ['camarao', '🦐'],
+  ['banana', '🍌'], ['maca|macas', '🍎'], ['laranja|tangerina|mexerica|bergamota', '🍊'], ['limao|limoes', '🍋'], ['uva|uvas', '🍇'],
+  ['morango|morangos', '🍓'], ['melancia', '🍉'], ['melao', '🍈'], ['abacaxi', '🍍'], ['manga|mangas', '🥭'], ['pera|peras', '🍐'],
+  ['pessego', '🍑'], ['kiwi', '🥝'], ['coco', '🥥'], ['abacate', '🥑'], ['mamao', '🥭'],
+  ['tomate|tomates', '🍅'], ['batata doce|batata|batatas', '🥔'], ['cenoura|cenouras', '🥕'], ['cebola|cebolas', '🧅'], ['alface|rucula|agriao|couve|espinafre|repolho|cheiro verde|salsinha|cebolinha|coentro', '🥬'],
+  ['brocolis|couve flor', '🥦'], ['pepino|abobrinha|chuchu|quiabo|jilo|vagem', '🥒'], ['pimentao|pimenta', '🫑'], ['milho verde|espiga', '🌽'],
+  ['berinjela', '🍆'], ['mandioca|aipim|macaxeira|inhame|cara', '🍠'], ['cogumelo|champignon', '🍄'], ['abobora|moranga', '🎃'], ['amendoim|castanha|nozes', '🥜'],
+  ['racao|petisco', '🐾'], ['pilha|pilhas', '🔋'], ['lampada', '💡'], ['vela|velas', '🕯️'], ['remedio|vitamina', '💊'], ['gelo', '🧊'], ['carvao', '🔥'],
+  ['flor|flores', '💐'], ['fosforo', '🔥']
+];
+const GRADE_EMOJI = ['🛒','🥛','🍞','🥚','🧀','🧈','🍚','🫘','🍝','🌾','🍬','🧂','🫗','☕','🍵','🍫','🍪','🥫','🥩','🍗','🥓','🐟','🍌','🍎',
+  '🍊','🍋','🍇','🍓','🍉','🍍','🥭','🥑','🍅','🥔','🥕','🧅','🧄','🥬','🥦','🥒','🌽','🍠','💧','🥤','🧃','🍺','🍷','🧻','🧼',
+  '🧴','🧺','🫧','🧽','🪥','🗑️','🧹','👶','🐾','💊','🔋','💡','🍦','🍿','🍭','🍰','🥣','🧊','🔥','📦'];
+
+/* ====================== ESTADO ====================== */
+const S = {
+  code: guardado('mc_code', ''), nome: guardado('mc_nome', ''),
+  tela: 'carregando', estado: { abertas: [], terminadas: [], catalogo: [] },
+  lista: null, itens: [], resumo: null, fila: guardadoJSON('mc_fila', []), enviando: false, offline: false,
+  semVoz: guardado('mc_semvoz', '') === '1', falarRespostas: guardado('mc_falar', '1') === '1', folhaAberta: false
+};
+const MODO = (window.google && google.script && google.script.run) ? 'google' : (API_URL ? 'url' : 'demo');
+// Versão hospedada fora do Google (GitHub Pages): o link fica no arquivo config.js
+const SITE_EXTERNO = !!window.MC_CONFIG;
+const SEM_LINK = SITE_EXTERNO && !/^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(API_URL);
+
+function guardado(k, p) { try { const v = localStorage.getItem(k); return v === null ? p : v; } catch (e) { return p; } }
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function guardadoJSON(k, p) { try { return JSON.parse(localStorage.getItem(k)) || p; } catch (e) { return p; } }
+
+/* ====================== COMUNICAÇÃO COM A PLANILHA ====================== */
+function chamar(acao, dados) {
+  return new Promise(function (ok, falha) {
+    const trata = function (r) {
+      if (r && r.ok) { S.offline = false; ok(r.data); }
+      else if (r && r.error === 'CODIGO') falha({ codigo: true, msg: 'Código da família errado' });
+      else falha({ msg: (r && r.error) || 'Erro desconhecido' });
+    };
+    const rede = function (e) { S.offline = true; falha({ rede: true, msg: String(e && e.message || e) }); };
+    if (MODO === 'google') {
+      google.script.run.withSuccessHandler(trata).withFailureHandler(rede).api(acao, dados, S.code);
+    } else if (MODO === 'url') {
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: acao, payload: dados, code: S.code }) })
+        .then(function (r) { return r.json(); }).then(trata).catch(rede);
+    } else {
+      setTimeout(function () { trata(Demo.api(acao, dados, S.code)); }, 250);
+    }
+  });
+}
+
+// Fila: alterações de itens são salvas em ordem e reenviadas se cair a internet.
+function enviar(acao, dados) {
+  S.fila.push({ a: acao, p: dados });
+  guardar('mc_fila', JSON.stringify(S.fila));
+  mostrarStatus();
+  processarFila();
+}
+async function processarFila() {
+  if (S.enviando) return;
+  S.enviando = true; mostrarStatus();
+  while (S.fila.length) {
+    const op = S.fila[0];
+    try {
+      await chamar(op.a, op.p);
+      S.fila.shift();
+      guardar('mc_fila', JSON.stringify(S.fila));
+    } catch (e) {
+      if (e.rede) { S.enviando = false; mostrarStatus(); setTimeout(processarFila, 5000); return; }
+      if (e.codigo) { S.enviando = false; irSetup(); return; }
+      S.fila.shift(); guardar('mc_fila', JSON.stringify(S.fila));
+      aviso('⚠️ ' + e.msg);
+    }
+  }
+  S.enviando = false; mostrarStatus();
+}
+function mostrarStatus() {
+  const el = document.getElementById('status');
+  if (!el) return;
+  if (S.offline && S.fila.length) el.innerHTML = '📵 Sem internet, guardando...';
+  else if (S.fila.length || S.enviando) el.innerHTML = '🔄 Salvando...';
+  else el.innerHTML = '☁️ Salvo na planilha';
+}
+
+/* ====================== TEXTO E NÚMEROS ====================== */
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cap(t) { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+function reais(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function numTxt(v) { return (Math.round(Number(v) * 1000) / 1000).toLocaleString('pt-BR'); }
+function unid(id) { return UNIDADES.find(function (u) { return u.id === id; }) || UNIDADES[0]; }
+function qtdTxt(q, u) { const x = unid(u); return numTxt(q) + ' ' + (Number(q) === 1 || (Number(q) < 1 && x.id !== 'un') ? x.s : x.p); }
+function novoId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function figuraDe(nome) {
+  const n = ' ' + norm(nome).replace(/[^a-z0-9 ]/g, ' ') + ' ';
+  const doCat = S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(nome); });
+  if (doCat && doCat.emoji) return doCat.emoji;
+  for (const par of FIGURAS) {
+    for (const kw of par[0].split('|')) {
+      const k = norm(kw);
+      if (n.indexOf(' ' + k + ' ') >= 0 || n.indexOf(' ' + k + 's ') >= 0 || n.indexOf(' ' + k + 'es ') >= 0) return par[1];
+    }
+  }
+  return '🛒';
+}
+
+function ehDigito(n) { return /^\d+([.,]\d+)?$/.test(n); }
+function valorDe(n) { return ehDigito(n) ? parseFloat(n.replace(',', '.')) : NUMEROS[n]; }
+function cabe(acc, v) {
+  let casa = 1;
+  if (acc >= 1000 && acc % 1000 === 0) casa = 1000; else if (acc >= 100 && acc % 100 === 0) casa = 100; else if (acc >= 10 && acc % 10 === 0) casa = 10;
+  return acc > 0 && v < casa;
+}
+function tokens(texto) {
+  return String(texto || '').replace(/r\$/gi, ' ').replace(/([.!?;:]+)(\s|$)/g, ' , ').replace(/,(?!\d)/g, ' , ')
+    .split(/\s+/).filter(Boolean).map(function (o) { return { o: o, n: norm(o).replace(/[^a-z0-9.,]/g, '') }; })
+    .filter(function (t) { return t.n || t.o === ','; });
+}
+// Junta números falados: "vinte e cinco" -> 25 (mas "oito e cinquenta" fica 8 / 50)
+function juntarNumeros(tk) {
+  const out = []; let i = 0;
+  while (i < tk.length) {
+    const t = tk[i];
+    if (ehDigito(t.n) || t.n in NUMEROS || t.n === 'mil') {
+      let total = 0, grupo = t.n === 'mil' ? 0 : valorDe(t.n), j = i + 1;
+      if (t.n === 'mil') total = 1000;
+      while (j < tk.length) {
+        const nx = tk[j].n;
+        if (nx === 'mil') { total += (grupo || 1) * 1000; grupo = 0; j++; continue; }
+        if (nx === 'e' && j + 1 < tk.length && tk[j + 1].n in NUMEROS && !ehDigito(t.n)) {
+          const v = NUMEROS[tk[j + 1].n];
+          if (cabe(total + grupo, v)) { grupo += v; j += 2; continue; }
+        }
+        if ((nx === 'virgula' || nx === 'ponto') && j + 1 < tk.length && (ehDigito(tk[j + 1].n) || tk[j + 1].n in NUMEROS)) {
+          const d = valorDe(tk[j + 1].n); grupo += d / Math.pow(10, String(d).length); j += 2; break;
+        }
+        break;
+      }
+      const v = total + grupo;
+      out.push({ o: String(v), n: String(v), num: v }); i = j; continue;
+    }
+    out.push(t); i++;
+  }
+  return out;
+}
+
+// "duas caixas de leite e um pacote de arroz" -> [{produto, qtd, unidade}]
+function lerItens(texto) {
+  const tk = juntarNumeros(tokens(texto));
+  const partes = []; let atual = [];
+  tk.forEach(function (t, k) {
+    const anterior = atual[atual.length - 1], prox = tk[k + 1];
+    const separa = t.o === ',' || (t.n === 'e' && !(prox && (prox.n === 'meio' || prox.n === 'meia') && anterior && (anterior.num !== undefined || UNID_FALADA[anterior.n])));
+    if (separa) { if (atual.length) partes.push(atual); atual = []; } else atual.push(t);
+  });
+  if (atual.length) partes.push(atual);
+  return partes.map(lerParte).filter(function (x) { return x && x.produto; });
+}
+function lerParte(tk) {
+  let i = 0;
+  while (i < tk.length && ENCHE.indexOf(tk[i].n) >= 0 && tk.length - i > 1) i++;
+  if (i > 0 && tk[i] && (tk[i].n === 'de' || tk[i].n === 'do' || tk[i].n === 'da')) i++;
+  while (tk.length && (tk[tk.length - 1].n === 'favor' || tk[tk.length - 1].n === 'por')) tk = tk.slice(0, -1);
+  let qtd = null, unidade = null;
+  const lerQtd = function () {
+    const t = tk[i]; if (!t) return;
+    if ((t.n === 'meia' || t.n === 'meio') && tk[i + 1] && tk[i + 1].n === 'duzia') { qtd = 6; unidade = 'un'; i += 2; return; }
+    if ((t.n === 'meia' || t.n === 'meio') && tk[i + 1] && UNID_FALADA[tk[i + 1].n]) { qtd = 0.5; i++; return; }
+    if (t.num !== undefined) { qtd = t.num; i++; }
+  };
+  const lerUnid = function () {
+    const t = tk[i]; if (!t || unidade) return;
+    if (UNID_FALADA[t.n] && (qtd !== null || tk.length - i > 2 || (tk[i + 1] && /^(de|do|da)$/.test(tk[i + 1].n)))) { unidade = UNID_FALADA[t.n]; i++; }
+    if (tk[i] && tk[i].n === 'e' && tk[i + 1] && /^mei[ao]$/.test(tk[i + 1].n)) { qtd = (qtd || 0) + 0.5; i += 2; }
+  };
+  lerQtd();
+  if (tk[i] && tk[i].n === 'e' && tk[i + 1] && /^mei[ao]$/.test(tk[i + 1].n)) { qtd = (qtd || 0) + 0.5; i += 2; }
+  lerUnid();
+  if (unidade === 'dúzia' && qtd) { qtd = qtd * 12; unidade = 'un'; }
+  if (tk[i] && /^(de|do|da|dos|das)$/.test(tk[i].n)) i++;
+  let resto = tk.slice(i);
+  // quantidade no fim: "leite duas caixas"
+  if (qtd === null) {
+    for (let k = resto.length - 1; k >= 1; k--) {
+      if (resto[k].num !== undefined) {
+        const depois = resto.slice(k + 1);
+        if (depois.length === 0 || (depois.length === 1 && UNID_FALADA[depois[0].n])) {
+          qtd = resto[k].num; if (depois.length) unidade = UNID_FALADA[depois[0].n];
+          resto = resto.slice(0, k); break;
+        }
+      }
+    }
+  }
+  const produto = cap(resto.map(function (t) { return t.o; }).join(' ').replace(/[,.]+$/, ''));
+  if (!produto) return null;
+  const doCat = S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(produto); });
+  return {
+    produto: doCat ? doCat.produto : produto,
+    qtd: qtd && qtd > 0 ? qtd : 1,
+    unidade: unidade || (doCat && doCat.unidade) || 'un'
+  };
+}
+// "oito reais e cinquenta" / "doze e noventa" / "8,50" -> número
+function lerPreco(texto) {
+  const tk = juntarNumeros(tokens(texto));
+  const nums = []; let reaisIdx = -1, centIdx = -1;
+  tk.forEach(function (t, k) {
+    if (t.num !== undefined) nums.push({ v: t.num, k: k });
+    if (/^reai?s?$|^real$/.test(t.n)) reaisIdx = k;
+    if (/^centavos?$/.test(t.n)) centIdx = k;
+  });
+  if (!nums.length) return null;
+  const a = nums[0].v;
+  if (String(a).indexOf('.') >= 0 && a % 1 !== 0) return Math.round(a * 100) / 100;
+  if (centIdx >= 0 && (reaisIdx < 0 || nums[0].k > reaisIdx)) return Math.round(a) / 100;
+  if (nums.length >= 2 && nums[1].v < 100) return Math.round((a + nums[1].v / 100) * 100) / 100;
+  return a;
+}
+
+/* ====================== VOZ ====================== */
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function ouvir(opcoes) {
+  if (!Reconhecedor || S.semVoz) { opcoes.semVoz && opcoes.semVoz(); return; }
+  const ov = document.getElementById('ouvindo');
+  document.getElementById('ouvTitulo').textContent = opcoes.titulo || 'Pode falar!';
+  document.getElementById('ouvDica').textContent = opcoes.dica || '';
+  const txt = document.getElementById('ouvTexto'); txt.textContent = '';
+  ov.classList.add('on');
+  let final = '', terminou = false;
+  try {
+    rec = new Reconhecedor();
+    rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onresult = function (ev) {
+      let parcial = '';
+      for (let k = ev.resultIndex; k < ev.results.length; k++) {
+        if (ev.results[k].isFinal) final += ev.results[k][0].transcript + ' ';
+        else parcial += ev.results[k][0].transcript;
+      }
+      txt.textContent = (final + parcial).trim();
+    };
+    rec.onerror = function (ev) {
+      terminou = true; ov.classList.remove('on');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+        aviso('🎤 O microfone não foi liberado. Use o teclado.');
+        S.semVoz = true; guardar('mc_semvoz', '1');
+        opcoes.semVoz && opcoes.semVoz();
+      } else if (ev.error === 'no-speech') aviso('🙉 Não ouvi nada. Toque e fale de novo.');
+      else if (ev.error !== 'aborted') aviso('🎤 Não deu para ouvir. Tente de novo.');
+    };
+    rec.onend = function () {
+      ov.classList.remove('on');
+      if (terminou) return;
+      terminou = true;
+      const t = (final || txt.textContent || '').trim();
+      if (t) opcoes.final(t); else aviso('🙉 Não ouvi nada. Toque e fale de novo.');
+    };
+    rec.start();
+    som('ouvir');
+  } catch (e) {
+    ov.classList.remove('on');
+    opcoes.semVoz && opcoes.semVoz();
+  }
+}
+function pararOuvir() { try { rec && rec.stop(); } catch (e) {} }
+
+function falar(texto, forcar) {
+  if (!forcar && !S.falarRespostas) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR'; u.rate = 1;
+    const voz = speechSynthesis.getVoices().find(function (v) { return /pt[-_]BR/i.test(v.lang); });
+    if (voz) u.voice = voz;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ====================== SONS, VIBRAÇÃO, CONFETE ====================== */
+let actx = null;
+function som(tipo) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = { add: [660, 990], ok: [523, 659, 784], fim: [523, 659, 784, 1047, 1319], tirar: [500, 380], ouvir: [880], erro: [300, 220] }[tipo] || [600];
+    notas.forEach(function (f, k) {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + k * 0.09;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.3);
+    });
+  } catch (e) {}
+}
+function vibrar(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+function confete() {
+  const c = document.getElementById('confete'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cores = ['#1B9E4B', '#FF8A00', '#1E6FD9', '#E0453A', '#FFD25E', '#9B5DE5'];
+  const p = Array.from({ length: 160 }, function () {
+    return { x: innerWidth / 2, y: innerHeight / 2.5, vx: (Math.random() - .5) * 16, vy: Math.random() * -16 - 4, s: 6 + Math.random() * 8,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cores[Math.floor(Math.random() * cores.length)] };
+  });
+  let f = 0;
+  (function quadro() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    p.forEach(function (q) { q.vy += .45; q.vx *= .99; q.x += q.vx; q.y += q.vy; q.r += q.vr;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.fillStyle = q.c; ctx.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); ctx.restore(); });
+    if (++f < 150) requestAnimationFrame(quadro); else ctx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ====================== AVISOS E FOLHA ====================== */
+let tAviso = null;
+function aviso(texto, botao, acao) {
+  const t = document.getElementById('toast'), b = document.getElementById('toastBtn');
+  document.getElementById('toastTxt').textContent = texto;
+  if (botao) { b.style.display = ''; b.textContent = botao; b.onclick = function () { t.classList.remove('on'); acao(); }; }
+  else b.style.display = 'none';
+  t.classList.add('on');
+  clearTimeout(tAviso); tAviso = setTimeout(function () { t.classList.remove('on'); }, botao ? 5000 : 2800);
+}
+function abrirFolha(html, aoAbrir) {
+  document.getElementById('folhaIn').innerHTML = '<div class="alca"></div>' + html;
+  document.getElementById('veu').classList.add('on');
+  document.getElementById('folha').classList.add('on');
+  S.folhaAberta = true;
+  aoAbrir && aoAbrir();
+}
+function fecharFolha() {
+  document.getElementById('veu').classList.remove('on');
+  document.getElementById('folha').classList.remove('on');
+  S.folhaAberta = false;
+}
+
+/* ====================== CÁLCULOS ====================== */
+function totalItem(i) { return i.comprado && i.preco !== '' && i.preco != null ? i.qtd * i.preco : 0; }
+function ecoItem(i) {
+  return i.comprado && i.varia && i.preco !== '' && i.preco != null && i.precoNormal !== '' && i.precoNormal != null
+    ? Math.max(0, (i.precoNormal - i.preco) * i.qtd) : 0;
+}
+function somar(itens, fn) { return itens.reduce(function (s, i) { return s + fn(i); }, 0); }
+function ordenar(itens) {
+  return itens.slice().sort(function (a, b) {
+    if (a.comprado !== b.comprado) return a.comprado ? 1 : -1;
+    return String(a.criado).localeCompare(String(b.criado));
+  });
+}
+
+/* ====================== TELAS ====================== */
+const $app = document.getElementById('app');
+
+function irSetup() { S.tela = 'setup'; desenhar(); }
+
+function telaSetup() {
+  const passoNome = !S.nome;
+  if (passoNome) {
+    return '<div class="setup"><div class="e">👋</div><h1>Olá! Bem-vindo</h1>' +
+      '<p class="pergunta">Qual é o seu nome?</p>' +
+      '<div class="campo"><input id="inNome" placeholder="Seu nome" autocomplete="given-name" value="">' +
+      '<button class="btn-mic-p" data-acao="falarNome" aria-label="Falar o nome">🎤</button></div>' +
+      '<div style="margin-top:22px"><button class="btn btn-verde" data-acao="salvarNome">Continuar ➡️</button></div></div>';
+  }
+  return '<div class="setup"><div class="e">🔐</div><h1>Código da família</h1>' +
+    '<p class="pergunta">Digite o código que está na planilha<br>(aba Config).</p>' +
+    '<div class="campo codigo"><input id="inCodigo" inputmode="numeric" type="tel" maxlength="12" placeholder="••••" value="' + esc(S.code) + '"></div>' +
+    (MODO === 'demo' ? '<p class="dica">Modo de teste: o código é 1234</p>' : '') +
+    '<div style="margin-top:22px"><button class="btn btn-verde" data-acao="salvarCodigo">Entrar ✅</button></div>' +
+    '<button class="link" data-acao="trocarNome">Trocar o nome (' + esc(S.nome) + ')</button></div>';
+}
+
+function telaInicio() {
+  const e = S.estado;
+  const aberta = function (tipo) { return e.abertas.find(function (l) { return l.tipo === tipo; }); };
+  const sem = aberta('Semanal'), mes = aberta('Mensal');
+  const sub = function (l, padrao) { return l ? 'Continuar • ' + l.qtdItens + (l.qtdItens === 1 ? ' item' : ' itens') : padrao; };
+  let h = '<div class="topo"><h1>🛒 Minhas Compras<small id="status"></small></h1>' +
+    '<button class="btn-redondo" data-acao="ajustes" aria-label="Ajustes">⚙️</button></div>' +
+    '<div class="ola">Olá, ' + esc(S.nome) + '! 👋</div><p class="pergunta">Qual compra vamos fazer?</p>' +
+    '<button class="escolha esc-semana" data-acao="abrirTipo" data-tipo="Semanal"><div class="ic">📅</div><div><b>Semanal</b><span>' + sub(sem, 'Compra da semana') + '</span></div><div class="seta">›</div></button>' +
+    '<button class="escolha esc-mes" data-acao="abrirTipo" data-tipo="Mensal"><div class="ic">🗓️</div><div><b>Mensal</b><span>' + sub(mes, 'Compra do mês') + '</span></div><div class="seta">›</div></button>';
+  if (e.terminadas.length) {
+    h += '<div class="titulo-sec">📜 Compras anteriores</div>';
+    e.terminadas.forEach(function (l) {
+      const d = l.finalizada ? new Date(l.finalizada) : null;
+      h += '<button class="hist" data-acao="verResumo" data-id="' + esc(l.id) + '"><div class="ic">' + (l.tipo === 'Mensal' ? '🗓️' : '📅') + '</div>' +
+        '<div class="info"><b>' + (l.tipo === 'Mensal' ? 'Mês' : 'Semana') + '</b><span>' + (d ? d.toLocaleDateString('pt-BR') : '') + ' • ' + l.comprados + ' itens</span></div>' +
+        '<div class="val">' + reais(l.total) + (l.economia > 0 ? '<small>🐷 economizou ' + reais(l.economia) + '</small>' : '') + '</div></button>';
+    });
+  }
+  if (MODO === 'demo') h += '<p class="dica" style="margin-top:24px">🧪 Modo de teste: os dados ficam só neste aparelho.</p>';
+  return h;
+}
+
+function telaLista() {
+  const l = S.lista, itens = ordenar(S.itens);
+  const feitos = itens.filter(function (i) { return i.comprado; }).length;
+  const total = somar(itens, totalItem), eco = somar(itens, ecoItem);
+  const pct = itens.length ? Math.round(feitos / itens.length * 100) : 0;
+  const nomesNaLista = itens.map(function (i) { return norm(i.produto); });
+  const sugs = S.estado.catalogo.filter(function (c) { return nomesNaLista.indexOf(norm(c.produto)) < 0; }).slice(0, 15);
+  const faltam = itens.length - feitos;
+  let h = '<div class="topo"><button class="btn-redondo" data-acao="voltar" aria-label="Voltar">⬅️</button>' +
+    '<h1>' + (l.tipo === 'Mensal' ? '🗓️ Compra do mês' : '📅 Compra da semana') + '<small id="status"></small></h1>' +
+    '<button class="btn-redondo" data-acao="lerLista" aria-label="Ouvir a lista">🔊</button></div>';
+  h += '<div class="progresso"><div class="prog-top"><b>' + (itens.length ? (faltam ? '🛍️ Faltam ' + faltam : '🎉 Tudo comprado!') : '📝 Lista vazia') + '</b>' +
+    '<span>✅ ' + feitos + ' de ' + itens.length + '</span></div><div class="barra"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="valores"><div class="v-gasto"><small>💰 Gasto</small><strong>' + reais(total) + '</strong></div>' +
+    '<div class="v-eco"><small>🐷 Economia</small><strong>' + reais(eco) + '</strong></div></div></div>';
+  if (sugs.length) {
+    h += '<div class="rotulo" style="margin-top:6px">👆 Toque para adicionar de novo:</div><div class="sugs">' +
+      sugs.map(function (c) { return '<button class="sug" data-acao="addSug" data-nome="' + esc(c.produto) + '"><span class="e">' + esc(c.emoji) + '</span>' + esc(c.produto) + '</button>'; }).join('') + '</div>';
+  }
+  if (!itens.length) {
+    h += '<div class="vazio"><div class="e">🎤</div><b>Toque no botão vermelho e fale</b>o produto e a quantidade.<br>Exemplo: "duas caixas de leite e um pacote de arroz"</div>';
+  }
+  itens.forEach(function (i) {
+    h += '<div class="item' + (i.comprado ? ' ok' : '') + '" data-acao="tocarItem" data-id="' + esc(i.id) + '" role="button" aria-label="' + esc(i.produto) + (i.comprado ? ', comprado' : '') + '">' +
+      '<div class="fig">' + esc(i.emoji) + '</div><div class="txt"><div class="nome">' + esc(i.produto) + '</div>' +
+      '<span class="qtd">' + qtdTxt(i.qtd, i.unidade) + '</span>' +
+      (i.comprado && i.preco !== '' && i.preco != null ? '<span class="preco">' + reais(totalItem(i)) + '</span>' : '') +
+      (ecoItem(i) > 0 ? '<span class="eco">🐷 -' + reais(ecoItem(i)) + '</span>' : '') +
+      (i.por && i.por !== S.nome ? '<div class="por">pedido por ' + esc(i.por) + '</div>' : '') +
+      '</div><button class="editar" data-acao="editar" data-id="' + esc(i.id) + '" aria-label="Mudar ' + esc(i.produto) + '">✏️</button>' +
+      '<div class="check">✓</div></div>';
+  });
+  h += '<div class="baixo"><div class="baixo-in">' +
+    '<button class="lado" data-acao="escrever"><span class="c">⌨️</span>Escrever</button>' +
+    '<button class="mic" data-acao="falarItem" aria-label="Falar produto">🎤</button>' +
+    '<button class="lado" data-acao="terminar"><span class="c">🏁</span>Terminar</button></div></div>';
+  return h;
+}
+
+function telaResumo() {
+  const r = S.resumo, itens = ordenar(r.itens);
+  const total = somar(itens, totalItem), eco = somar(itens, ecoItem);
+  const comprados = itens.filter(function (i) { return i.comprado; });
+  let h = '<div class="topo"><button class="btn-redondo" data-acao="inicio" aria-label="Início">🏠</button><h1>' +
+    (r.lista && r.lista.tipo === 'Mensal' ? 'Compra do mês' : 'Compra da semana') + '<small>' +
+    (r.lista && r.lista.finalizada ? new Date(r.lista.finalizada).toLocaleDateString('pt-BR') : '') + '</small></h1></div>';
+  h += '<div class="festa"><div class="e">' + (r.nova ? '🎉' : '🧾') + '</div><h2>' + (r.nova ? 'Compra terminada!' : 'Resumo da compra') + '</h2>' +
+    '<p class="pergunta">' + comprados.length + ' de ' + itens.length + ' produtos comprados</p></div>';
+  h += '<div class="big-num"><div style="background:var(--azul-claro);color:var(--azul)"><span class="e">💰</span><small>Total gasto</small><strong>' + reais(total) + '</strong></div>' +
+    '<div style="background:var(--laranja-claro);color:#C25E00"><span class="e">🐷</span><small>Você economizou</small><strong>' + reais(eco) + '</strong></div></div>';
+  if (eco > 0) h += '<p class="dica">Economia por levar mais unidades com preço menor 👏</p>';
+  h += '<div class="cartao">';
+  itens.forEach(function (i) {
+    h += '<div class="linha-res' + (i.comprado ? '' : ' faltou') + '"><span class="e">' + esc(i.emoji) + '</span><div class="n">' + esc(i.produto) +
+      '<small>' + qtdTxt(i.qtd, i.unidade) + (i.comprado ? (i.preco !== '' && i.preco != null ? ' × ' + reais(i.preco) : '') : ' • não comprado') + '</small></div>' +
+      '<div class="v">' + (i.comprado ? reais(totalItem(i)) : '—') + (ecoItem(i) > 0 ? '<small>🐷 -' + reais(ecoItem(i)) + '</small>' : '') + '</div></div>';
+  });
+  h += '</div><button class="btn btn-verde" data-acao="inicio">🏠 Voltar ao início</button>';
+  return h;
+}
+
+function desenhar() {
+  let h = '';
+  if (S.tela === 'setup') h = telaSetup();
+  else if (S.tela === 'inicio') h = telaInicio();
+  else if (S.tela === 'lista') h = telaLista();
+  else if (S.tela === 'resumo') h = telaResumo();
+  else if (S.tela === 'semLink') h = '<div class="setup"><div class="e">🔌</div><h1>Falta ligar na planilha</h1>' +
+    '<p class="pergunta">Abra o arquivo <b>config.js</b> e cole o link do App da Web do Google (o que termina em <b>/exec</b>).</p></div>';
+  else h = '<div class="carregando"><div><div class="e">🛒</div><p>Carregando...</p></div></div>';
+  $app.innerHTML = h;
+  mostrarStatus();
+}
+
+/* ====================== AÇÕES DA TELA ====================== */
+const UI = {
+  fecharFolha: fecharFolha,
+  pararOuvir: pararOuvir,
+
+  falarNome: function () {
+    ouvir({ titulo: 'Fale o seu nome', final: function (t) { document.getElementById('inNome').value = cap(t); }, semVoz: function () { document.getElementById('inNome').focus(); } });
+  },
+  salvarNome: function () {
+    const v = cap(document.getElementById('inNome').value);
+    if (!v) { aviso('✍️ Escreva ou fale o seu nome'); return; }
+    S.nome = v; guardar('mc_nome', v); desenhar();
+  },
+  trocarNome: function () { S.nome = ''; guardar('mc_nome', ''); desenhar(); },
+  salvarCodigo: async function () {
+    const v = document.getElementById('inCodigo').value.trim();
+    if (!v) { aviso('🔢 Digite o código'); return; }
+    S.code = v;
+    try {
+      await chamar('ping', {});
+      guardar('mc_code', v); som('ok'); vibrar(30);
+      await carregarInicio();
+    } catch (e) {
+      som('erro');
+      aviso(e.codigo ? '❌ Código errado. Veja na planilha, aba Config.' : '📵 Sem conexão. Tente de novo.');
+    }
+  },
+
+  ajustes: function () {
+    abrirFolha('<h2>⚙️ Ajustes</h2>' +
+      '<div class="rotulo">O app fala de volta o que entendeu?</div>' +
+      '<div class="duas-op"><button class="' + (S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="1"><span class="e">🔊</span>Sim, falar</button>' +
+      '<button class="' + (!S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="0"><span class="e">🔇</span>Não, silêncio</button></div>' +
+      (S.semVoz ? '<div class="rotulo">O microfone está desligado no app.</div><button class="btn btn-branco" data-acao="ligarVoz">🎤 Tentar usar o microfone de novo</button>' : '') +
+      '<div class="rotulo">Você é: <b>' + esc(S.nome) + '</b></div>' +
+      '<div class="linha-btns"><button class="btn btn-branco" data-acao="sair">👤 Trocar pessoa</button></div>' +
+      '<div class="linha-btns"><button class="btn btn-verde" data-acao="fecharFolha">✅ Pronto</button></div>');
+  },
+  setFalar: function (d) { S.falarRespostas = d.v === '1'; guardar('mc_falar', d.v); UI.ajustes(); },
+  ligarVoz: function () { S.semVoz = false; guardar('mc_semvoz', '0'); fecharFolha(); aviso('🎤 Microfone ligado de novo'); },
+  sair: function () { fecharFolha(); S.nome = ''; S.code = ''; guardar('mc_nome', ''); guardar('mc_code', ''); irSetup(); },
+
+  abrirTipo: async function (d) {
+    const ja = S.estado.abertas.find(function (l) { return l.tipo === d.tipo; });
+    if (ja) { abrirLista(ja); return; }
+    S.tela = 'carregando'; desenhar();
+    try {
+      const l = await chamar('criarLista', { tipo: d.tipo, id: novoId('L'), por: S.nome });
+      S.estado.abertas.push(l); som('ok'); abrirLista(l);
+    } catch (e) { erroGeral(e); S.tela = 'inicio'; desenhar(); }
+  },
+  voltar: function () { carregarInicio(); },
+  inicio: function () { carregarInicio(); },
+
+  falarItem: function () {
+    ouvir({ titulo: 'Fale o produto', dica: 'Exemplo: "duas caixas de leite e um quilo de arroz"', final: adicionarFalado, semVoz: UI.escrever });
+  },
+  escrever: function () {
+    abrirFolha('<h2>✍️ O que vai comprar?</h2>' +
+      '<div class="campo"><input id="inTexto" placeholder="Ex.: 2 caixas de leite" enterkeyhint="done"></div>' +
+      '<p class="dica">💡 Dica: no teclado do celular tem um 🎤. Toque nele para falar.</p>' +
+      '<div class="linha-btns"><button class="btn btn-branco" data-acao="fecharFolha">Cancelar</button>' +
+      '<button class="btn btn-verde" data-acao="addEscrito">➕ Adicionar</button></div>', function () {
+      const inp = document.getElementById('inTexto');
+      setTimeout(function () { inp.focus(); }, 250);
+      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') UI.addEscrito(); });
+    });
+  },
+  addEscrito: function () {
+    const v = document.getElementById('inTexto').value.trim();
+    if (!v) { aviso('✍️ Escreva o produto'); return; }
+    fecharFolha(); adicionarFalado(v);
+  },
+  addSug: function (d) {
+    const c = S.estado.catalogo.find(function (x) { return x.produto === d.nome; });
+    adicionar([{ produto: c.produto, qtd: 1, unidade: c.unidade || 'un' }]);
+  },
+
+  tocarItem: function (d, el) {
+    const i = S.itens.find(function (x) { return x.id === d.id; });
+    if (!i) return;
+    el.classList.add('pop');
+    if (!i.comprado) {
+      i.comprado = true; i.compradoPor = S.nome; i.atualizado = new Date().toISOString();
+      som('ok'); vibrar([30, 40, 30]);
+      enviar('alterarItem', { id: i.id, mudancas: { comprado: true }, por: S.nome });
+      setTimeout(function () {
+        desenhar();
+        const feitos = S.itens.filter(function (x) { return x.comprado; }).length;
+        if (feitos === S.itens.length) { confete(); som('fim'); falar('Parabéns! Tudo comprado!'); }
+        folhaPreco(i, true);
+      }, 220);
+    } else {
+      i.comprado = false; som('tirar'); vibrar(20);
+      enviar('alterarItem', { id: i.id, mudancas: { comprado: false }, por: S.nome });
+      setTimeout(desenhar, 200);
+      aviso('↩️ ' + i.produto + ' voltou para a lista');
+    }
+  },
+  editar: function (d, el, ev) { ev.stopPropagation(); folhaEditar(S.itens.find(function (x) { return x.id === d.id; })); },
+
+  lerLista: function () {
+    const faltam = ordenar(S.itens).filter(function (i) { return !i.comprado; });
+    if (!faltam.length) { falar(S.itens.length ? 'Tudo comprado! Muito bem!' : 'A lista está vazia.', true); return; }
+    falar('Faltam ' + faltam.length + '. ' + faltam.map(function (i) { return qtdTxt(i.qtd, i.unidade) + ' de ' + i.produto; }).join(', '), true);
+  },
+
+  terminar: function () {
+    const faltam = S.itens.filter(function (i) { return !i.comprado; });
+    let h = '<h2>🏁 Terminar a compra?</h2>';
+    if (!S.itens.length) { aviso('📝 A lista ainda está vazia'); return; }
+    if (faltam.length) {
+      h += '<div class="aviso">Faltaram <b>' + faltam.length + '</b> produto' + (faltam.length > 1 ? 's' : '') + ': ' +
+        faltam.map(function (i) { return esc(i.emoji) + ' ' + esc(i.produto); }).join(', ') + '</div>' +
+        '<div class="rotulo">Levar o que faltou para a próxima compra?</div>' +
+        '<div class="duas-op"><button data-acao="fazerTerminar" data-levar="1"><span class="e">➡️</span>Sim, levar</button>' +
+        '<button data-acao="fazerTerminar" data-levar="0"><span class="e">🚫</span>Não precisa</button></div>';
+    } else {
+      h += '<p class="dica">Todos os produtos foram comprados! 🎉</p><button class="btn btn-verde" data-acao="fazerTerminar" data-levar="0">🏁 Terminar compra</button>';
+    }
+    h += '<div class="linha-btns"><button class="btn btn-branco" data-acao="fecharFolha">Ainda não</button></div>';
+    abrirFolha(h);
+  },
+  fazerTerminar: async function (d) {
+    fecharFolha();
+    S.tela = 'carregando'; desenhar();
+    try {
+      await esperarFila();
+      const r = await chamar('terminarLista', { listaId: S.lista.id, levarFaltantes: d.levar === '1', por: S.nome });
+      S.resumo = { lista: r.lista, itens: r.itens, nova: true };
+      S.tela = 'resumo'; desenhar(); window.scrollTo(0, 0);
+      confete(); som('fim'); vibrar([50, 50, 100]);
+      const eco = somar(r.itens, ecoItem);
+      falar('Compra terminada! Você gastou ' + reais(somar(r.itens, totalItem)) + (eco > 0 ? ' e economizou ' + reais(eco) : ''));
+    } catch (e) { erroGeral(e); S.tela = 'lista'; desenhar(); }
+  },
+  verResumo: async function (d) {
+    S.tela = 'carregando'; desenhar();
+    try {
+      const r = await chamar('itens', { listaId: d.id });
+      S.resumo = { lista: r.lista, itens: r.itens, nova: false }; S.tela = 'resumo'; desenhar(); window.scrollTo(0, 0);
+    } catch (e) { erroGeral(e); S.tela = 'inicio'; desenhar(); }
+  }
+};
+
+document.addEventListener('click', function (ev) {
+  const el = ev.target.closest('[data-acao]');
+  if (!el) return;
+  const fn = UI[el.dataset.acao];
+  if (fn) fn(el.dataset, el, ev);
+});
+
+/* ====================== ADICIONAR ITENS ====================== */
+function adicionarFalado(texto) {
+  const lidos = lerItens(texto);
+  if (!lidos.length) { som('erro'); aviso('🤔 Não entendi "' + texto + '". Tente de novo.'); return; }
+  adicionar(lidos);
+}
+function adicionar(lidos) {
+  const agora = new Date().toISOString();
+  const novos = lidos.map(function (x, k) {
+    return { id: novoId('i'), listaId: S.lista.id, produto: x.produto, emoji: figuraDe(x.produto), qtd: x.qtd, unidade: x.unidade,
+      comprado: false, preco: '', varia: false, precoNormal: '', por: S.nome, criado: new Date(Date.now() + k).toISOString(), atualizado: agora };
+  });
+  novos.forEach(function (n) {
+    S.itens.push(n);
+    if (!S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(n.produto); })) {
+      S.estado.catalogo.push({ produto: n.produto, emoji: n.emoji, unidade: n.unidade, vezes: 1, preco: '', varia: false, precoNormal: '' });
+    }
+  });
+  enviar('adicionarItens', { listaId: S.lista.id, por: S.nome, itens: novos.map(function (n) { return { id: n.id, produto: n.produto, emoji: n.emoji, qtd: n.qtd, unidade: n.unidade }; }) });
+  som('add'); vibrar(25); desenhar();
+  const frase = novos.map(function (n) { return qtdTxt(n.qtd, n.unidade) + ' de ' + n.produto; }).join(', ');
+  aviso('✅ ' + novos.map(function (n) { return n.emoji + ' ' + n.produto; }).join(', '), 'Desfazer', function () {
+    novos.forEach(function (n) { S.itens = S.itens.filter(function (x) { return x.id !== n.id; }); enviar('apagarItem', { id: n.id }); });
+    desenhar();
+  });
+  falar('Anotado: ' + frase);
+  setTimeout(function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }, 100);
+}
+
+/* ====================== FOLHA: EDITAR ====================== */
+function folhaEditar(i) {
+  if (!i) return;
+  const t = { produto: i.produto, emoji: i.emoji, qtd: i.qtd, unidade: i.unidade };
+  const montar = function () {
+    const u = unid(t.unidade);
+    abrirFolha('<h2>✏️ Mudar produto</h2>' +
+      '<button class="fig-grande" data-acao="trocarFig" aria-label="Trocar figura">' + esc(t.emoji) + '<small>🔄</small></button>' +
+      '<div class="rotulo">Nome do produto</div>' +
+      '<div class="campo"><input id="edNome" value="' + esc(t.produto) + '"><button class="btn-mic-p" data-acao="edFalarNome" aria-label="Falar o nome">🎤</button></div>' +
+      '<div class="rotulo">Quantidade</div>' +
+      '<div class="stepper"><button class="menos" data-acao="edMenos" aria-label="Menos">−</button><div class="num"><b>' + numTxt(t.qtd) + '</b><span>' + (t.qtd === 1 ? u.s : u.p) + '</span></div>' +
+      '<button class="mais" data-acao="edMais" aria-label="Mais">+</button></div>' +
+      '<div class="rotulo">Tipo</div><div class="chips">' +
+      UNIDADES.slice(0, 12).map(function (x) { return '<button class="chip' + (x.id === t.unidade ? ' on' : '') + '" data-acao="edUnid" data-u="' + esc(x.id) + '">' + esc(x.p) + '</button>'; }).join('') + '</div>' +
+      (i.comprado ? '<div class="linha-btns"><button class="btn btn-azul" data-acao="edPreco">💰 Preço: ' + (i.preco !== '' && i.preco != null ? reais(i.preco) + ' cada' : 'anotar') + '</button></div>' : '') +
+      '<div class="linha-btns"><button class="btn btn-vermelho" data-acao="edApagar">🗑️ Apagar</button><button class="btn btn-verde" data-acao="edSalvar">✅ Salvar</button></div>');
+  };
+  const lerNome = function () { const el = document.getElementById('edNome'); if (el) t.produto = el.value; };
+  Object.assign(UI, {
+    trocarFig: function () {
+      lerNome();
+      abrirFolha('<h2>Escolha a figura</h2><div class="grade-emoji">' +
+        GRADE_EMOJI.map(function (e) { return '<button data-acao="escolherFig" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>');
+    },
+    escolherFig: function (d) { t.emoji = d.e; montar(); },
+    edFalarNome: function () {
+      lerNome();
+      ouvir({ titulo: 'Fale o produto', final: function (txt) {
+        const x = lerItens(txt)[0];
+        if (x) { t.produto = x.produto; if (/\d|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|meia|meio/.test(norm(txt))) { t.qtd = x.qtd; t.unidade = x.unidade; } t.emoji = figuraDe(x.produto); }
+        montar();
+      }, semVoz: function () { document.getElementById('edNome').focus(); } });
+    },
+    edMenos: function () { lerNome(); const p = unid(t.unidade).passo; t.qtd = Math.max(p, Math.round((t.qtd - p) * 1000) / 1000); vibrar(10); montar(); },
+    edMais: function () { lerNome(); t.qtd = Math.round((t.qtd + unid(t.unidade).passo) * 1000) / 1000; vibrar(10); montar(); },
+    edUnid: function (d) { lerNome(); t.unidade = d.u; if (t.qtd < unid(d.u).passo) t.qtd = unid(d.u).passo; montar(); },
+    edPreco: function () { lerNome(); salvarEdicao(false); folhaPreco(i, false); },
+    edApagar: function () {
+      abrirFolha('<h2>🗑️ Apagar ' + esc(i.produto) + '?</h2><div class="fig-grande">' + esc(i.emoji) + '</div>' +
+        '<div class="linha-btns"><button class="btn btn-branco" data-acao="edVoltar">Não</button><button class="btn btn-laranja" data-acao="edConfirmaApagar">Sim, apagar</button></div>');
+    },
+    edVoltar: function () { montar(); },
+    edConfirmaApagar: function () {
+      S.itens = S.itens.filter(function (x) { return x.id !== i.id; });
+      enviar('apagarItem', { id: i.id }); fecharFolha(); som('tirar'); desenhar(); aviso('🗑️ ' + i.produto + ' apagado');
+    },
+    edSalvar: function () { lerNome(); salvarEdicao(true); }
+  });
+  const salvarEdicao = function (fechar) {
+    const nome = cap(t.produto);
+    if (!nome) { aviso('✍️ O nome não pode ficar vazio'); return; }
+    const m = {};
+    if (nome !== i.produto) m.produto = nome;
+    if (t.emoji !== i.emoji) m.emoji = t.emoji;
+    if (t.qtd !== i.qtd) m.qtd = t.qtd;
+    if (t.unidade !== i.unidade) m.unidade = t.unidade;
+    if (nome !== i.produto && t.emoji === i.emoji && i.emoji === figuraDe(i.produto)) { m.emoji = figuraDe(nome); }
+    Object.assign(i, m);
+    if (Object.keys(m).length) enviar('alterarItem', { id: i.id, mudancas: m, por: S.nome });
+    if (fechar) { fecharFolha(); som('ok'); desenhar(); aviso('✅ Salvo'); }
+  };
+  montar();
+}
+
+/* ====================== FOLHA: PREÇO ====================== */
+function folhaPreco(i, acabouDeComprar) {
+  const cat = S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(i.produto); }) || {};
+  const temP = function (v) { return v !== '' && v != null && !isNaN(v); };
+  const t = {
+    qtd: i.qtd,
+    modo: 'un',
+    valor: temP(i.preco) ? i.preco : (temP(cat.preco) ? cat.preco : ''),
+    varia: temP(i.preco) ? !!i.varia : !!cat.varia,
+    normal: temP(i.precoNormal) ? i.precoNormal : (temP(cat.precoNormal) ? cat.precoNormal : '')
+  };
+  const precoUn = function () { return temP(t.valor) && t.valor !== '' ? (t.modo === 'tudo' ? t.valor / t.qtd : Number(t.valor)) : ''; };
+  const montar = function () {
+    const u = unid(i.unidade), pu = precoUn();
+    const total = temP(pu) ? pu * t.qtd : 0;
+    const eco = t.varia && temP(pu) && temP(t.normal) && t.normal !== '' ? Math.max(0, (t.normal - pu) * t.qtd) : 0;
+    abrirFolha('<h2>' + (acabouDeComprar ? '🎉 Foi para o carrinho!' : '💰 Preço') + '</h2>' +
+      '<div style="text-align:center;font-size:22px"><span style="font-size:44px">' + esc(i.emoji) + '</span><br>' + esc(i.produto) + '</div>' +
+      '<div class="rotulo">Quantos você pegou?</div>' +
+      '<div class="stepper"><button class="menos" data-acao="prMenos" aria-label="Menos">−</button><div class="num"><b>' + numTxt(t.qtd) + '</b><span>' + (t.qtd === 1 ? u.s : u.p) + '</span></div>' +
+      '<button class="mais" data-acao="prMais" aria-label="Mais">+</button></div>' +
+      '<div class="rotulo">Quanto custou?</div>' +
+      '<div class="chips" style="margin-bottom:10px"><button class="chip' + (t.modo === 'un' ? ' on' : '') + '" data-acao="prModo" data-m="un">Preço de 1 ' + esc(u.s) + '</button>' +
+      '<button class="chip' + (t.modo === 'tudo' ? ' on' : '') + '" data-acao="prModo" data-m="tudo">Preço de tudo junto</button></div>' +
+      '<div class="campo"><input id="prValor" inputmode="decimal" placeholder="R$ 0,00" value="' + (temP(t.valor) && t.valor !== '' ? Number(t.valor).toFixed(2).replace('.', ',') : '') + '">' +
+      '<button class="btn-mic-p" data-acao="prFalar" data-campo="valor" aria-label="Falar o preço">🎤</button></div>' +
+      '<div class="rotulo">Fica mais barato levando mais unidades?</div>' +
+      '<div class="duas-op"><button class="' + (!t.varia ? 'on' : '') + '" data-acao="prVaria" data-v="0"><span class="e">🟰</span>Não, o preço é igual</button>' +
+      '<button class="' + (t.varia ? 'on' : '') + '" data-acao="prVaria" data-v="1"><span class="e">🔥</span>Sim, fica mais barato</button></div>' +
+      (t.varia ? '<div class="rotulo">Quanto custa 1 ' + esc(u.s) + ' sozinho(a)?</div>' +
+        '<div class="campo"><input id="prNormal" inputmode="decimal" placeholder="R$ 0,00" value="' + (temP(t.normal) && t.normal !== '' ? Number(t.normal).toFixed(2).replace('.', ',') : '') + '">' +
+        '<button class="btn-mic-p" data-acao="prFalar" data-campo="normal" aria-label="Falar o preço de 1">🎤</button></div>' +
+        (temP(pu) && temP(t.normal) && t.normal !== '' && t.normal <= pu ? '<div class="aviso">O preço de 1 sozinho costuma ser maior que o preço levando mais.</div>' : '') : '') +
+      '<div class="resultado"><div><span>' + (temP(pu) ? numTxt(t.qtd) + ' × ' + reais(pu) : 'Total') + '</span><b>' + reais(total) + '</b></div>' +
+      (eco > 0 ? '<div class="eco-txt"><span>🐷 Você economizou</span><b>' + reais(eco) + '</b></div>' : '') + '</div>' +
+      '<div class="linha-btns"><button class="btn btn-branco" data-acao="prPular">' + (acabouDeComprar ? 'Pular' : 'Cancelar') + '</button>' +
+      '<button class="btn btn-verde" data-acao="prSalvar">✅ Pronto</button></div>', function () {
+      ['prValor', 'prNormal'].forEach(function (id) {
+        const el = document.getElementById(id); if (!el) return;
+        el.addEventListener('change', function () { lerCampos(); montar(); });
+        el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { el.blur(); } });
+      });
+    });
+  };
+  const paraNum = function (v) { v = String(v || '').replace(/[^\d,.]/g, ''); if (!v) return ''; if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.'); const n = parseFloat(v); return isNaN(n) ? '' : n; };
+  const lerCampos = function () {
+    const a = document.getElementById('prValor'), b = document.getElementById('prNormal');
+    if (a) t.valor = paraNum(a.value);
+    if (b) t.normal = paraNum(b.value);
+  };
+  Object.assign(UI, {
+    prMenos: function () { lerCampos(); const p = unid(i.unidade).passo; t.qtd = Math.max(p, Math.round((t.qtd - p) * 1000) / 1000); vibrar(10); montar(); },
+    prMais: function () { lerCampos(); t.qtd = Math.round((t.qtd + unid(i.unidade).passo) * 1000) / 1000; vibrar(10); montar(); },
+    prModo: function (d) { lerCampos(); t.modo = d.m; montar(); },
+    prVaria: function (d) { lerCampos(); t.varia = d.v === '1'; montar(); },
+    prFalar: function (d) {
+      lerCampos();
+      ouvir({ titulo: d.campo === 'normal' ? 'Fale o preço de 1 sozinho' : 'Fale o preço', dica: 'Exemplo: "oito reais e cinquenta"', final: function (txt) {
+        const v = lerPreco(txt);
+        if (v === null) { aviso('🤔 Não entendi o preço. Tente de novo.'); montar(); return; }
+        if (d.campo === 'normal') t.normal = v; else t.valor = v;
+        falar(reais(v)); montar();
+      }, semVoz: function () { const el = document.getElementById(d.campo === 'normal' ? 'prNormal' : 'prValor'); el && el.focus(); } });
+    },
+    prPular: function () {
+      if (acabouDeComprar && t.qtd !== i.qtd) { i.qtd = t.qtd; enviar('alterarItem', { id: i.id, mudancas: { qtd: t.qtd }, por: S.nome }); desenhar(); }
+      fecharFolha();
+    },
+    prSalvar: function () {
+      lerCampos();
+      const pu = precoUn();
+      const m = { qtd: t.qtd, preco: temP(pu) && pu !== '' ? Math.round(pu * 100) / 100 : '', varia: t.varia, precoNormal: t.varia && temP(t.normal) ? t.normal : '' };
+      Object.assign(i, m);
+      enviar('alterarItem', { id: i.id, mudancas: m, por: S.nome });
+      const c = S.estado.catalogo.find(function (x) { return norm(x.produto) === norm(i.produto); });
+      if (c && m.preco !== '') Object.assign(c, { preco: m.preco, varia: m.varia, precoNormal: m.precoNormal });
+      fecharFolha(); som('ok'); desenhar();
+      if (ecoItem(i) > 0) { aviso('🐷 Economizou ' + reais(ecoItem(i)) + '!'); falar('Muito bem! Você economizou ' + reais(ecoItem(i))); }
+    }
+  });
+  montar();
+}
+
+/* ====================== CARREGAR E SINCRONIZAR ====================== */
+async function carregarInicio() {
+  S.tela = S.tela === 'inicio' ? 'inicio' : 'carregando'; desenhar();
+  try {
+    await esperarFila();
+    S.estado = await chamar('estado', {});
+    S.lista = null; S.tela = 'inicio'; desenhar(); window.scrollTo(0, 0);
+  } catch (e) {
+    if (e.codigo) { irSetup(); return; }
+    const cache = guardadoJSON('mc_cache_estado', null);
+    if (cache) S.estado = cache;
+    S.tela = 'inicio'; desenhar(); erroGeral(e);
+  }
+  guardar('mc_cache_estado', JSON.stringify(S.estado));
+}
+async function abrirLista(l) {
+  S.lista = l; S.itens = guardadoJSON('mc_itens_' + l.id, []); S.tela = 'lista'; desenhar(); window.scrollTo(0, 0);
+  await sincronizar();
+}
+async function sincronizar() {
+  if (S.tela !== 'lista' || !S.lista || S.fila.length || S.enviando) return;
+  try {
+    const r = await chamar('itens', { listaId: S.lista.id });
+    if (S.tela !== 'lista' || S.fila.length || S.enviando) return;
+    if (r.lista && r.lista.situacao === 'Terminada') { aviso('🏁 Esta compra foi terminada por outra pessoa'); carregarInicio(); return; }
+    const antes = JSON.stringify(S.itens.map(function (i) { return [i.id, i.produto, i.qtd, i.unidade, i.comprado, i.preco, i.varia, i.precoNormal, i.emoji]; }));
+    const depois = JSON.stringify(r.itens.map(function (i) { return [i.id, i.produto, i.qtd, i.unidade, i.comprado, i.preco, i.varia, i.precoNormal, i.emoji]; }));
+    S.itens = r.itens;
+    guardar('mc_itens_' + S.lista.id, JSON.stringify(S.itens));
+    if (antes !== depois && !S.folhaAberta) desenhar();
+    mostrarStatus();
+  } catch (e) { if (e.codigo) irSetup(); else mostrarStatus(); }
+}
+function esperarFila() {
+  return new Promise(function (ok, falha) {
+    let tentativas = 0;
+    (function ver() {
+      if (!S.fila.length && !S.enviando) return ok();
+      if (++tentativas > 60) return falha({ rede: true, msg: 'Sem internet' });
+      processarFila(); setTimeout(ver, 500);
+    })();
+  });
+}
+function erroGeral(e) {
+  if (e && e.rede) aviso('📵 Sem internet. Tente de novo em instantes.');
+  else aviso('⚠️ ' + ((e && e.msg) || 'Algo deu errado'));
+}
+setInterval(function () { if (!document.hidden && !S.folhaAberta) sincronizar(); }, 8000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { processarFila(); sincronizar(); } });
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
+
+/* ====================== MODO DE TESTE (sem planilha) ====================== */
+const Demo = {
+  mem: null,
+  db: function () { if (!Demo.mem) Demo.mem = guardadoJSON('mc_demo', { listas: [], itens: [], catalogo: [] }); return JSON.parse(JSON.stringify(Demo.mem)); },
+  salvar: function (d) { Demo.mem = d; guardar('mc_demo', JSON.stringify(d)); },
+  calcLista: function (d, l) {
+    const its = d.itens.filter(function (i) { return i.listaId === l.id; });
+    l.qtdItens = its.length; l.comprados = its.filter(function (i) { return i.comprado; }).length;
+    l.total = somar(its, totalItem); l.economia = somar(its, ecoItem); return l;
+  },
+  cat: function (d, it, contar) {
+    let c = d.catalogo.find(function (x) { return norm(x.produto) === norm(it.produto); });
+    if (!c) { c = { produto: it.produto, emoji: it.emoji, unidade: it.unidade, vezes: 0, preco: '', varia: false, precoNormal: '' }; d.catalogo.push(c); }
+    c.produto = it.produto; c.emoji = it.emoji || c.emoji; c.unidade = it.unidade || c.unidade;
+    if (contar) c.vezes++;
+    if (it.preco !== undefined && it.preco !== '') { c.preco = it.preco; c.varia = !!it.varia; if (it.varia) c.precoNormal = it.precoNormal; }
+  },
+  api: function (acao, p, code) {
+    if (code !== '1234') return { ok: false, error: 'CODIGO' };
+    const d = Demo.db(), agora = new Date().toISOString();
+    let r = { ok: true };
+    if (acao === 'estado') {
+      d.listas.forEach(function (l) { Demo.calcLista(d, l); });
+      r = { abertas: d.listas.filter(function (l) { return l.situacao === 'Aberta'; }),
+        terminadas: d.listas.filter(function (l) { return l.situacao === 'Terminada'; }).reverse().slice(0, 15),
+        catalogo: d.catalogo.slice().sort(function (a, b) { return b.vezes - a.vezes; }) };
+    } else if (acao === 'criarLista') {
+      r = d.listas.find(function (l) { return l.situacao === 'Aberta' && l.tipo === p.tipo; });
+      if (!r) { r = { id: p.id, tipo: p.tipo, nome: p.tipo, situacao: 'Aberta', criada: agora, finalizada: '', por: p.por, qtdItens: 0, comprados: 0, total: 0, economia: 0 }; d.listas.push(r); }
+    } else if (acao === 'itens') {
+      const l = d.listas.find(function (x) { return x.id === p.listaId; });
+      r = { lista: l ? Demo.calcLista(d, l) : null, itens: d.itens.filter(function (i) { return i.listaId === p.listaId; }) };
+    } else if (acao === 'adicionarItens') {
+      p.itens.forEach(function (it) {
+        if (d.itens.find(function (x) { return x.id === it.id; })) return;
+        d.itens.push({ id: it.id, listaId: p.listaId, produto: cap(it.produto), emoji: it.emoji, qtd: it.qtd, unidade: it.unidade, comprado: false, preco: '', varia: false, precoNormal: '', por: p.por, compradoPor: '', criado: agora, atualizado: agora });
+        Demo.cat(d, it, true);
+      });
+    } else if (acao === 'alterarItem') {
+      const i = d.itens.find(function (x) { return x.id === p.id; });
+      if (i) { Object.assign(i, p.mudancas, { atualizado: agora }); if (p.mudancas.comprado !== undefined) i.compradoPor = p.mudancas.comprado ? p.por : ''; Demo.cat(d, i, false); }
+    } else if (acao === 'apagarItem') {
+      d.itens = d.itens.filter(function (x) { return x.id !== p.id; });
+    } else if (acao === 'terminarLista') {
+      const l = d.listas.find(function (x) { return x.id === p.listaId; });
+      l.situacao = 'Terminada'; l.finalizada = agora;
+      let nova = null;
+      const falt = d.itens.filter(function (i) { return i.listaId === l.id && !i.comprado; });
+      if (p.levarFaltantes && falt.length) {
+        nova = { id: novoId('L'), tipo: l.tipo, nome: l.tipo, situacao: 'Aberta', criada: agora, finalizada: '', por: p.por };
+        d.listas.push(nova);
+        falt.forEach(function (i) { d.itens.push(Object.assign({}, i, { id: novoId('i'), listaId: nova.id, comprado: false, preco: '', varia: false, precoNormal: '', criado: agora })); });
+      }
+      r = { lista: Demo.calcLista(d, l), itens: d.itens.filter(function (i) { return i.listaId === l.id; }), novaLista: nova };
+    }
+    Demo.salvar(d);
+    return { ok: true, data: r };
+  }
+};
+
+/* ====================== INÍCIO ====================== */
+(function iniciar() {
+  if (SEM_LINK) { S.tela = 'semLink'; desenhar(); return; }
+  if (!S.nome || !S.code) { irSetup(); return; }
+  processarFila();
+  carregarInicio();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
