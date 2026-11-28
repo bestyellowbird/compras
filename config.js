@@ -3,5 +3,5 @@
 //  (o link que termina em /exec). Não mexa em mais nada.
 // ============================================================
 window.MC_CONFIG = {
-  link: 'https://script.google.com/macros/s/AKfycbzPwwMx0oS8KyU2MQpTYklW6MmrsYXvU6688I4wHbwR37XpHeXv4MJOcq4qPO9dzm9V/exec'
+  link: 'https://script.google.com/macros/s/AKfycbyQNulqg07h2aQHbWtDF2NYS1tsDAyIxu6pnLHiFJDGHu15X82qj969eGiCAYSwv6AW/exec'
 };
