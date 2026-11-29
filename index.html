@@ -104,6 +104,12 @@
   .ouvidos .duvida .t { flex: 1; min-width: 0; }
   .ouvidos .duvida button { background: #FFD25E; color: #1F2A24; border-radius: 12px; padding: 8px 12px; font-size: 16px; flex: none; }
   .ouvidos .feio { opacity: .7; font-size: 17px; }
+  .ouvidos .rep { flex-wrap: wrap; }
+  .ouvidos .rep .rep-btns { width: 100%; display: flex; gap: 8px; background: none; padding: 0; animation: none; }
+  .ouvidos .rep .rep-btns button { flex: 1; padding: 10px 6px; font-size: 15px; }
+  .codigo input { -webkit-text-security: disc; text-security: disc; }
+  .codigo.ver input { -webkit-text-security: none; text-security: none; }
+  .codigo .olho { width: 66px; height: 66px; border-radius: 18px; background: #fff; border: 3px solid var(--linha); font-size: 26px; flex: none; }
 
   /* ---------- Progresso ---------- */
   .progresso { background: var(--cartao); border-radius: var(--raio); box-shadow: var(--sombra); padding: 12px 16px 10px; margin: 2px 0 8px; }
@@ -353,6 +359,20 @@ const NUMEROS = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, 
 const ENCHE = ['eu', 'quero', 'queria', 'preciso', 'precisa', 'precisamos', 'comprar', 'compra', 'coloca', 'coloque', 'colocar',
   'adiciona', 'adicione', 'adicionar', 'anota', 'anote', 'bota', 'bote', 'botar', 'poe', 'ponha', 'mais', 'tambem', 'ai', 'la',
   'tem', 'que', 'e', 'ok', 'entao', 'agora', 'vou', 'levar', 'pegar', 'pega'];
+// Frases de conversa que saem de qualquer lugar da fala (viram uma "pausa" entre produtos).
+const TIRAR_FRASES = ['por favor', 'por gentileza', 'deixa eu ver', 'deixa eu pensar', 'deixa ver', 'eu acho que', 'acho que', 'eu acho',
+  'nao esquece de', 'nao esquece do', 'nao esquece da', 'nao esquece dos', 'nao esquece das', 'nao esquece', 'nao esqueca de', 'nao esqueca do',
+  'nao esqueca da', 'nao esqueca', 'lembra de', 'lembra do', 'lembra da', 'lembrar de', 'compra pra mim', 'compra para mim', 'compre pra mim',
+  'pra mim', 'para mim', 'pra gente', 'para a gente', 'me ve', 'me da', 'me traz', 'me traga', 'traz', 'traga', 'tem que comprar', 'tem que',
+  'precisa comprar', 'preciso comprar', 'precisamos comprar', 'precisa de', 'preciso de', 'precisamos de', 'vou querer', 'eu quero', 'eu queria',
+  'quero', 'queria', 'ta acabando', 'esta acabando', 'ta faltando', 'esta faltando', 'acabou', 'acabando', 'faltando', 'falta', 'tambem', 'ai',
+  'ne', 'ta', 'viu', 'hein', 'entao', 'sabe', 'olha', 'hum', 'hmm', 'ahn', 'beleza', 'obrigado', 'obrigada', 'so isso', 'e isso', 'mais nada', 'pronto', 'ok'];
+// Palavras que saem só do começo ou do fim.
+const TIRAR_PONTAS = ['assim', 'tipo', 'la', 'agora', 'hoje', 'depois', 'mesmo', 'bom', 'mais', 'que', 'tem', 'compra', 'comprar', 'e', 'so'];
+// "pra festa", "pro almoço", "para o bebê": o resto da frase é só explicação.
+const CONTEXTO = ['festa', 'almoco', 'janta', 'jantar', 'semana', 'casa', 'mes', 'churrasco', 'lanche', 'hoje', 'amanha', 'vovo', 'vo', 'mae', 'pai',
+  'crianca', 'criancas', 'menino', 'menina', 'meninos', 'meninas', 'bebe', 'nenem', 'gente', 'nos', 'domingo', 'sabado', 'sexta', 'escola',
+  'trabalho', 'aniversario', 'natal', 'ceia', 'visita', 'familia', 'sobremesa', 'receita', 'marmita', 'viagem', 'praia', 'sitio', 'fim', 'mim'];
 
 // Figuras dos produtos (do mais específico para o mais geral)
 const FIGURAS = [
@@ -466,9 +486,23 @@ function unid(id) { return UNIDADES.find(function (u) { return u.id === id; }) |
 function qtdTxt(q, u) { const x = unid(u); return numTxt(q) + ' ' + (Number(q) === 1 || (Number(q) < 1 && x.id !== 'un') ? x.s : x.p); }
 function novoId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
+// Chave para comparar produtos sem ligar para acento e plural: "Tomates" = "tomate", "Limões" = "limão".
+function chave(nome) {
+  return norm(nome).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) {
+    if (/oes$|aes$/.test(w)) return w.slice(0, -3) + 'ao';
+    if (/ns$/.test(w)) return w.slice(0, -2) + 'm';
+    if (w.length > 3 && /s$/.test(w)) return w.slice(0, -1);
+    return w;
+  }).join(' ');
+}
+function acharNoCatalogo(nome) {
+  const k = chave(nome);
+  return S.estado.catalogo.find(function (c) { return chave(c.produto) === k; });
+}
+
 function figuraDe(nome) {
   const n = ' ' + norm(nome).replace(/[^a-z0-9 ]/g, ' ') + ' ';
-  const doCat = S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(nome); });
+  const doCat = acharNoCatalogo(nome);
   if (doCat && doCat.emoji) return doCat.emoji;
   for (const par of FIGURAS) {
     for (const kw of par[0].split('|')) {
@@ -520,8 +554,37 @@ function juntarNumeros(tk) {
 }
 
 // "duas caixas de leite e um pacote de arroz" -> [{produto, qtd, unidade}]
+let _frases = null;
+function limparFala(tk) {
+  if (!_frases) _frases = TIRAR_FRASES.map(function (f) { return f.split(' '); }).sort(function (a, b) { return b.length - a.length; });
+  const pausa = function () { return { o: ',', n: '' }; };
+  const out = [];
+  let cortando = false;
+  for (let i = 0; i < tk.length;) {
+    const t = tk[i];
+    if (t.o === ',') { cortando = false; out.push(t); i++; continue; }
+    if (cortando) { i++; continue; }
+    const f = _frases.find(function (fr) { return fr.every(function (w, k) { return tk[i + k] && tk[i + k].n === w; }); });
+    if (f) { out.push(pausa()); i += f.length; continue; }
+    if (t.n === 'nao') {
+      // "arroz não" -> tira o arroz; "não quero arroz" -> tira o que vem depois
+      const prox = tk[i + 1];
+      if (!prox || prox.o === ',') { while (out.length && out[out.length - 1].o !== ',') out.pop(); }
+      else cortando = true;
+      i++; continue;
+    }
+    if (/^(pra|pro|para|pras|pros)$/.test(t.n)) {
+      let j = i + 1;
+      if (tk[j] && /^(a|o|as|os)$/.test(tk[j].n)) j++;
+      if (tk[j] && CONTEXTO.indexOf(tk[j].n) >= 0) { cortando = true; i++; continue; }
+    }
+    out.push(t); i++;
+  }
+  return out;
+}
+
 function lerItens(texto) {
-  const tk = juntarNumeros(tokens(texto));
+  const tk = limparFala(juntarNumeros(tokens(texto)));
   const partes = []; let atual = [];
   tk.forEach(function (t, k) {
     const anterior = atual[atual.length - 1], prox = tk[k + 1];
@@ -565,10 +628,14 @@ function quebrarPorNumero(p) {
   return out;
 }
 function lerParte(tk) {
+  const ponta = function (t) { return ENCHE.indexOf(t.n) >= 0 || TIRAR_PONTAS.indexOf(t.n) >= 0; };
+  // "não" no fim ("arroz não") desfaz o pedido
+  if (tk.length && tk[tk.length - 1].n === 'nao') return null;
+  while (tk.length > 1 && (ponta(tk[tk.length - 1]) || /^(de|do|da|dos|das|com|por|favor)$/.test(tk[tk.length - 1].n))) tk = tk.slice(0, -1);
   let i = 0;
-  while (i < tk.length && ENCHE.indexOf(tk[i].n) >= 0 && tk.length - i > 1) i++;
+  while (i < tk.length && ponta(tk[i]) && tk.length - i > 1) i++;
+  if (tk[i] && tk[i].n === 'nao') return null; // "não quero arroz", "não precisa de arroz"
   if (i > 0 && tk[i] && (tk[i].n === 'de' || tk[i].n === 'do' || tk[i].n === 'da')) i++;
-  while (tk.length && (tk[tk.length - 1].n === 'favor' || tk[tk.length - 1].n === 'por')) tk = tk.slice(0, -1);
   let qtd = null, unidade = null;
   const lerQtd = function () {
     const t = tk[i]; if (!t) return;
@@ -606,8 +673,8 @@ function lerParte(tk) {
     }
   }
   const produto = cap(resto.map(function (t) { return t.o; }).join(' ').replace(/[,.]+$/, ''));
-  if (!produto) return null;
-  const doCat = S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(produto); });
+  if (!produto || resto.every(function (t) { return t.num !== undefined || UNID_FALADA[t.n]; })) return null;
+  const doCat = acharNoCatalogo(produto);
   return {
     produto: doCat ? doCat.produto : produto,
     qtd: qtd && qtd > 0 ? qtd : 1,
@@ -709,7 +776,7 @@ function ouvirLista(aoOuvir, semVoz, aoFechar) {
   document.getElementById('ouvBola').classList.remove('ativo');
   txt.textContent = ''; lista.innerHTML = '';
   ov.classList.add('on');
-  S.ouvindoLista = true; S.aoFecharOuvir = aoFechar || null; S.sessaoOuvir = (S.sessaoOuvir || 0) + 1; S.duvidas = [];
+  S.ouvindoLista = true; S.aoFecharOuvir = aoFechar || null; S.sessaoOuvir = (S.sessaoOuvir || 0) + 1; S.duvidas = []; S.repetidos = [];
   let silencios = 0;
   const rodar = function () {
     let final = '';
@@ -739,7 +806,11 @@ function ouvirLista(aoOuvir, semVoz, aoFechar) {
       if (t) {
         silencios = 0;
         const r = aoOuvir(t) || { novos: [], duvida: [], feios: 0 };
-        if (!r.novos.length && !r.duvida.length) {
+        (r.repetidos || []).forEach(function (rep) {
+          const k = S.repetidos.push(rep) - 1;
+          lista.insertAdjacentHTML('beforeend', linhaRep(rep, k));
+        });
+        if (!r.novos.length && !r.duvida.length && !(r.repetidos || []).length) {
           lista.insertAdjacentHTML('beforeend', r.feios ? '<div class="feio"><span class="e">🚫</span>Ignorado: não é produto</div>'
             : '<div class="feio"><span class="e">🤔</span>Não entendi: "' + esc(t) + '"</div>');
         }
@@ -852,7 +923,8 @@ function telaSetup() {
   if (S.passo === 'novoCodigo') {
     return '<div class="rolar"><div class="setup"><div class="e">🔑</div><h1>Crie um código novo</h1>' +
       '<p class="pergunta">Escolha <b>4 números</b> só da sua família.<br>Todos vão usar este código.</p>' +
-      '<div class="campo codigo"><input id="inNovo" inputmode="numeric" type="tel" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+      '<div class="campo codigo"><input id="inNovo" inputmode="numeric" type="tel" maxlength="4" placeholder="••••" autocomplete="off">' +
+      '<button class="olho" data-acao="verCodigo" aria-label="Mostrar os números">👁️</button></div>' +
       '<div style="margin-top:22px"><button class="btn btn-verde" data-acao="salvarNovoCodigo">💾 Salvar código</button></div></div></div>';
   }
   if (S.passo === 'pessoa') {
@@ -860,12 +932,14 @@ function telaSetup() {
     S.pessoas.forEach(function (p) {
       h += '<button class="pessoa" data-acao="escolherPessoa" data-nome="' + esc(p) + '"><span class="e">🙂</span>' + esc(p) + '</button>';
     });
-    h += '<button class="pessoa nova" data-acao="novaPessoa"><span class="e">➕</span>Outra pessoa</button></div></div>';
+    h += '<button class="pessoa nova" data-acao="novaPessoa"><span class="e">➕</span>Outra pessoa</button></div>' +
+      '<button class="link" style="display:block;margin:6px auto 0" data-acao="gerirPessoas">✏️ Mudar ou apagar nomes</button></div>';
     return h;
   }
   return '<div class="rolar"><div class="setup"><div class="e">🔐</div><h1>Código da família</h1>' +
     '<p class="pergunta">Digite os <b>4 números</b> do código<br>(está na planilha, aba Config).</p>' +
-    '<div class="campo codigo"><input id="inCodigo" inputmode="numeric" type="tel" maxlength="4" placeholder="••••" autocomplete="off" value="' + esc(S.code) + '"></div>' +
+    '<div class="campo codigo"><input id="inCodigo" inputmode="numeric" type="tel" maxlength="4" placeholder="••••" autocomplete="off" value="' + esc(S.code) + '">' +
+    '<button class="olho" data-acao="verCodigo" aria-label="Mostrar os números">👁️</button></div>' +
     (MODO === 'demo' ? '<p class="dica">Modo de teste: o código é ' + esc(Demo.codigo()) + '</p>' : '') +
     '<div style="margin-top:22px"><button class="btn btn-verde" data-acao="salvarCodigo">Entrar ✅</button></div></div></div>';
 }
@@ -1004,6 +1078,11 @@ const UI = {
       aviso(e.codigo ? '❌ Código errado. Veja na planilha, aba Config.' : '📵 Sem conexão. Tente de novo.');
     }
   },
+  verCodigo: function (d, el) {
+    const c = el.closest('.codigo'); if (!c) return;
+    c.classList.toggle('ver');
+    el.textContent = c.classList.contains('ver') ? '🙈' : '👁️';
+  },
   salvarNovoCodigo: async function () {
     const v = document.getElementById('inNovo').value.trim();
     if (!/^\d{4}$/.test(v)) { som('erro'); aviso('🔢 Use 4 números'); return; }
@@ -1021,23 +1100,42 @@ const UI = {
   escolherPessoa: function (d) { S.nome = d.nome; guardar('mc_nome', d.nome); som('ok'); vibrar(20); carregarInicio(); },
   trocarPessoa: function () { irSetup('pessoa'); },
   novaPessoa: function () { folhaNome('', function (nome) { salvarPessoas(S.pessoas.concat([nome]), function () { UI.escolherPessoa({ nome: nome }); }); }); },
-  addPessoaAjuste: function () { folhaNome('', function (nome) { salvarPessoas(S.pessoas.concat([nome]), UI.ajustes); }); },
+  addPessoaAjuste: function () { folhaNome('', function (nome) { salvarPessoas(S.pessoas.concat([nome]), voltarPessoas); }); },
+  // Lista de pessoas para mudar ou apagar (aberta pela tela "Quem é você?")
+  gerirPessoas: function () {
+    S.voltaPessoas = 'setup';
+    abrirFolha('<h2>👥 Pessoas da família</h2>' + linhasPessoas() +
+      '<button class="btn btn-branco" style="margin-top:8px" data-acao="addPessoaAjuste">➕ Adicionar pessoa</button>' +
+      '<div class="linha-btns"><button class="btn btn-verde" data-acao="fecharFolha">✅ Pronto</button></div>');
+  },
   renomearPessoa: function (d) {
     const antigo = d.nome;
     folhaNome(antigo, function (nome) {
       salvarPessoas(S.pessoas.map(function (p) { return p === antigo ? nome : p; }), function () {
         if (S.nome === antigo) { S.nome = nome; guardar('mc_nome', nome); }
-        UI.ajustes();
+        voltarPessoas();
       });
     });
   },
   apagarPessoa: function (d) {
     if (S.pessoas.length <= 1) { aviso('👤 Precisa ficar pelo menos uma pessoa'); return; }
-    salvarPessoas(S.pessoas.filter(function (p) { return p !== d.nome; }), UI.ajustes);
+    abrirFolha('<h2>🗑️ Apagar ' + esc(d.nome) + '?</h2>' +
+      '<p class="pergunta" style="text-align:center">O nome sai do app para toda a família.<br>As compras já feitas continuam.</p>' +
+      '<div class="linha-btns"><button class="btn btn-branco" data-acao="voltarPessoasBtn">Não</button>' +
+      '<button class="btn btn-vermelho" data-acao="confirmarApagarPessoa" data-nome="' + esc(d.nome) + '">🗑️ Apagar</button></div>');
   },
+  confirmarApagarPessoa: function (d) {
+    salvarPessoas(S.pessoas.filter(function (p) { return p !== d.nome; }), function () {
+      if (S.nome === d.nome) { S.nome = ''; guardar('mc_nome', ''); aviso('👤 ' + d.nome + ' foi apagado'); fecharFolha(); irSetup('pessoa'); return; }
+      aviso('👤 ' + d.nome + ' foi apagado');
+      voltarPessoas();
+    });
+  },
+  voltarPessoasBtn: function () { voltarPessoas(); },
 
   /* ---- ajustes ---- */
   ajustes: function () {
+    S.voltaPessoas = 'ajustes';
     abrirFolha('<h2>⚙️ Ajustes</h2>' +
       '<div class="rotulo">Anotar o preço quando marcar que comprou?</div>' +
       '<div class="duas-op"><button class="' + (S.anotarPreco ? 'on' : '') + '" data-acao="setPreco" data-v="1"><span class="e">💰</span>Sim, anotar preço</button>' +
@@ -1046,12 +1144,7 @@ const UI = {
       '<div class="duas-op"><button class="' + (S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="1"><span class="e">🔊</span>Sim, falar</button>' +
       '<button class="' + (!S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="0"><span class="e">🔇</span>Não, silêncio</button></div>' +
       (S.semVoz ? '<div class="rotulo">O microfone está desligado no app.</div><button class="btn btn-branco" data-acao="ligarVoz">🎤 Tentar usar o microfone de novo</button>' : '') +
-      '<div class="rotulo">👥 Pessoas da família</div>' +
-      S.pessoas.map(function (p) {
-        return '<div class="linha-pessoa"><span>🙂 ' + esc(p) + (p === S.nome ? ' <small style="color:var(--verde-esc)">(você)</small>' : '') + '</span>' +
-          '<button data-acao="renomearPessoa" data-nome="' + esc(p) + '" aria-label="Mudar nome">✏️</button>' +
-          '<button data-acao="apagarPessoa" data-nome="' + esc(p) + '" aria-label="Tirar pessoa">🗑️</button></div>';
-      }).join('') +
+      '<div class="rotulo">👥 Pessoas da família</div>' + linhasPessoas() +
       '<button class="btn btn-branco" style="margin-top:8px" data-acao="addPessoaAjuste">➕ Adicionar pessoa</button>' +
       '<div class="linha-btns"><button class="btn btn-verde" data-acao="fecharFolha">✅ Pronto</button></div>' +
       '<button class="link" style="display:block;margin:10px auto 0" data-acao="sair">Sair e digitar o código de novo</button>');
@@ -1099,6 +1192,8 @@ const UI = {
     ouvirLista(function (t) { return adicionarFalado(t, true, true); }, function () { UI.abrirProdutos(true); }, function () {
       desenhar();
       const n = S.ultimosAdd || 0; S.ultimosAdd = 0;
+      const pendentes = (S.repetidos || []).filter(Boolean); S.repetidos = [];
+      if (pendentes.length) { perguntarRepetidos(pendentes); return; }
       if (n) falar(n === 1 ? 'Anotei um produto' : 'Anotei ' + n + ' produtos');
     });
   },
@@ -1131,9 +1226,25 @@ const UI = {
     const x = S.duvidas && S.duvidas[d.k];
     if (!x) return;
     S.duvidas[d.k] = null;
-    const n = adicionar([x], true)[0];
+    const novos = adicionar([x], true), n = novos[0];
     const linha = el.closest('.duvida');
-    if (linha && n) linha.outerHTML = '<div><span class="e">' + esc(n.emoji) + '</span>' + esc(n.produto) + ' — ' + qtdTxt(n.qtd, n.unidade) + '</div>';
+    if (!linha) return;
+    if (n) linha.outerHTML = '<div><span class="e">' + esc(n.emoji) + '</span>' + esc(n.produto) + ' — ' + qtdTxt(n.qtd, n.unidade) + '</div>';
+    else if (novos.repetidos.length) { const k = S.repetidos.push(novos.repetidos[0]) - 1; linha.outerHTML = linhaRep(novos.repetidos[0], k); }
+  },
+  resolverRep: function (d, el) {
+    const rep = S.repetidos && S.repetidos[d.k];
+    if (!rep) return;
+    S.repetidos[d.k] = null;
+    const i = aplicarRep(rep, d.modo), linha = el.closest('.rep');
+    if (linha && i) linha.outerHTML = '<div><span class="e">' + esc(i.emoji) + '</span>✅ ' + esc(i.produto) + ' — ' + qtdTxt(i.qtd, i.unidade) + '</div>';
+  },
+  repFolha: function (d) {
+    const rep = S.repAtual; S.repAtual = null;
+    if (rep) aplicarRep(rep, d.modo);
+    fecharFolha(); desenhar();
+    if (S.gavetaAberta) desenharGaveta();
+    setTimeout(proximoRep, 320);
   },
   gavAdd: function (d) {
     const c = S.estado.catalogo.find(function (x) { return x.produto === d.nome; });
@@ -1252,6 +1363,18 @@ async function salvarPessoas(lista, depois) {
     depois && depois();
   } catch (e) { erroGeral(e); }
 }
+function linhasPessoas() {
+  return S.pessoas.map(function (p) {
+    return '<div class="linha-pessoa"><span>🙂 ' + esc(p) + (p === S.nome ? ' <small style="color:var(--verde-esc)">(você)</small>' : '') + '</span>' +
+      '<button data-acao="renomearPessoa" data-nome="' + esc(p) + '" aria-label="Mudar nome">✏️</button>' +
+      '<button data-acao="apagarPessoa" data-nome="' + esc(p) + '" aria-label="Apagar pessoa">🗑️</button></div>';
+  }).join('');
+}
+// Depois de mudar ou apagar um nome, volta para onde a pessoa estava.
+function voltarPessoas() {
+  if (S.voltaPessoas === 'setup') { if (S.tela === 'setup') desenhar(); UI.gerirPessoas(); }
+  else UI.ajustes();
+}
 function folhaNome(atual, aoSalvar) {
   abrirFolha('<h2>' + (atual ? '✏️ Mudar nome' : '➕ Nova pessoa') + '</h2>' +
     '<div class="campo"><input id="inPessoa" placeholder="Nome" autocomplete="off" value="' + esc(atual) + '">' +
@@ -1317,26 +1440,33 @@ function desenharListaGaveta() {
 function adicionarFalado(texto, quieto, soConhecidos) {
   const lidos = lerItens(texto), s = separarLidos(lidos);
   const aceitos = soConhecidos ? s.bons : s.bons.concat(s.duvida);
-  const r = { novos: [], duvida: soConhecidos ? s.duvida : [], feios: s.feios };
-  if (aceitos.length) r.novos = adicionar(aceitos, quieto);
+  const r = { novos: [], duvida: soConhecidos ? s.duvida : [], feios: s.feios, repetidos: [] };
+  if (aceitos.length) { r.novos = adicionar(aceitos, quieto); r.repetidos = r.novos.repetidos || []; }
+  if (r.repetidos.length && !S.ouvindoLista) perguntarRepetidos(r.repetidos);
   if (!quieto && !aceitos.length && !r.duvida.length) {
     som('erro');
     aviso(s.feios ? '🚫 Isso não parece um produto' : '🤔 Não entendi "' + texto + '". Tente de novo.');
   }
   return r;
 }
+// Devolve os itens novos. Os que já estavam na lista (sem comprar) não entram:
+// voltam em novos.repetidos, para perguntar se é para somar ou trocar.
 function adicionar(lidos, quieto) {
   const agora = new Date().toISOString();
-  const novos = lidos.map(function (x, k) {
-    return { id: novoId('i'), listaId: S.lista.id, produto: x.produto, emoji: x.emoji || figuraDe(x.produto), qtd: x.qtd, unidade: x.unidade,
+  const novos = [], repetidos = [];
+  lidos.forEach(function (x, k) {
+    const ja = S.itens.find(function (i) { return !i.comprado && chave(i.produto) === chave(x.produto); });
+    if (ja) { repetidos.push({ id: ja.id, qtd: x.qtd, unidade: x.unidade }); return; }
+    const n = { id: novoId('i'), listaId: S.lista.id, produto: x.produto, emoji: x.emoji || figuraDe(x.produto), qtd: x.qtd, unidade: x.unidade,
       comprado: false, preco: '', varia: false, precoNormal: '', por: S.nome, criado: new Date(Date.now() + k).toISOString(), atualizado: agora };
-  });
-  novos.forEach(function (n) {
+    novos.push(n);
     S.itens.push(n);
-    if (!S.estado.catalogo.find(function (c) { return norm(c.produto) === norm(n.produto); })) {
+    if (!acharNoCatalogo(n.produto)) {
       S.estado.catalogo.push({ produto: n.produto, emoji: n.emoji, unidade: n.unidade, vezes: 1, preco: '', varia: false, precoNormal: '' });
     }
   });
+  novos.repetidos = repetidos;
+  if (!novos.length) return novos;
   enviar('adicionarItens', { listaId: S.lista.id, por: S.nome, itens: novos.map(function (n) { return { id: n.id, produto: n.produto, emoji: n.emoji, qtd: n.qtd, unidade: n.unidade }; }) });
   som('add'); vibrar(25);
   S.ultimosAdd = (S.ultimosAdd || 0) + novos.length;
@@ -1351,6 +1481,51 @@ function adicionar(lidos, quieto) {
   }
   return novos;
 }
+/* ---- produto repetido: somar ou trocar ---- */
+function textoRep(rep) {
+  const i = S.itens.find(function (x) { return x.id === rep.id; });
+  if (!i) return null;
+  const mesma = i.unidade === rep.unidade;
+  return { i: i, mesma: mesma, soma: Math.round((Number(i.qtd) + Number(rep.qtd)) * 1000) / 1000 };
+}
+function aplicarRep(rep, modo) {
+  const t = textoRep(rep);
+  if (!t || modo === 'deixar') return t && t.i;
+  const m = modo === 'somar' && t.mesma ? { qtd: t.soma } : { qtd: rep.qtd, unidade: rep.unidade };
+  Object.assign(t.i, m, { atualizado: new Date().toISOString() });
+  enviar('alterarItem', { id: t.i.id, mudancas: m, por: S.nome });
+  som('ok'); vibrar(20);
+  return t.i;
+}
+// Linha na tela de escuta, com os botões
+function linhaRep(rep, k) {
+  const t = textoRep(rep);
+  if (!t) return '';
+  return '<div class="duvida rep"><span class="e">' + esc(t.i.emoji) + '</span><span class="t"><b>' + esc(t.i.produto) + '</b> já está na lista (' + qtdTxt(t.i.qtd, t.i.unidade) + ')' +
+    '<br><small>Você falou: ' + qtdTxt(rep.qtd, rep.unidade) + '</small></span><div class="rep-btns">' +
+    (t.mesma ? '<button data-acao="resolverRep" data-k="' + k + '" data-modo="somar">➕ Somar → ' + qtdTxt(t.soma, t.i.unidade) + '</button>' : '') +
+    '<button data-acao="resolverRep" data-k="' + k + '" data-modo="trocar">🔄 Trocar → ' + qtdTxt(rep.qtd, rep.unidade) + '</button></div></div>';
+}
+// Pergunta numa janela, um produto por vez
+function perguntarRepetidos(lista) {
+  S.filaRep = (S.filaRep || []).concat(lista);
+  if (!S.folhaAberta) proximoRep();
+}
+function proximoRep() {
+  let rep, t;
+  while ((rep = (S.filaRep || []).shift())) { t = textoRep(rep); if (t) break; }
+  if (!rep || !t) return;
+  S.repAtual = rep;
+  abrirFolha('<h2>' + esc(t.i.emoji) + ' ' + esc(t.i.produto) + ' já está na lista</h2>' +
+    '<div class="resultado"><div><span>Na lista</span><b>' + qtdTxt(t.i.qtd, t.i.unidade) + '</b></div>' +
+    '<div><span>Você pediu agora</span><b>' + qtdTxt(rep.qtd, rep.unidade) + '</b></div></div>' +
+    '<div class="rotulo">O que fazer?</div><div class="duas-op">' +
+    (t.mesma ? '<button data-acao="repFolha" data-modo="somar"><span class="e">➕</span>Somar<br><b>fica ' + qtdTxt(t.soma, t.i.unidade) + '</b></button>' : '') +
+    '<button data-acao="repFolha" data-modo="trocar"><span class="e">🔄</span>Trocar<br><b>fica ' + qtdTxt(rep.qtd, rep.unidade) + '</b></button></div>' +
+    '<button class="link" style="display:block;margin:10px auto 0" data-acao="repFolha" data-modo="deixar">Deixar como está</button>');
+  falar(t.i.produto + ' já está na lista. ' + (t.mesma ? 'Somar ou trocar?' : 'Quer trocar?'));
+}
+
 // Tira um item da lista (na hora, sem janela de desfazer).
 function tirarItem(i) {
   S.itens = S.itens.filter(function (x) { return x.id !== i.id; });
@@ -1381,7 +1556,7 @@ const PALAVROES = ['porra', 'caralho', 'merda', 'bosta', 'puta', 'puto', 'putari
 const CONVERSA = ['nao', 'sim', 'oi', 'ola', 'alo', 'tudo', 'bem', 'sei', 'obrigado', 'obrigada', 'tchau', 'voce', 'ele', 'ela', 'eles', 'isso', 'aquilo',
   'vai', 'vamos', 'acho', 'onde', 'quando', 'porque', 'quem', 'qual', 'como', 'hoje', 'amanha', 'ontem', 'esta', 'estou', 'tava', 'fala', 'falei',
   'olha', 'espera', 'calma', 'pronto', 'acabou', 'terminei', 'nada', 'menino', 'menina', 'mae', 'pai', 'filho', 'filha', 'amor', 'gente', 'cade',
-  'aqui', 'hein', 'ne', 'ta', 'beleza', 'certo', 'errado', 'parar', 'para', 'chega', 'deixa', 'sabe', 'disse', 'falou', 'vem', 'vou', 'foi', 'era'];
+  'aqui', 'hein', 'ne', 'ta', 'beleza', 'certo', 'errado', 'parar', 'chega', 'deixa', 'sabe', 'disse', 'falou', 'vem', 'vou', 'foi', 'era'];
 let _extra = null;
 function ehPalavrao(texto) {
   if (/\*/.test(texto)) return true; // o celular troca palavrões por ****
@@ -1401,15 +1576,33 @@ function ehProdutoConhecido(nome) {
   if (!_extra) _extra = PRODUTOS_EXTRA.split('|');
   return temPalavra(n, _extra);
 }
+// Procura, dentro da frase, o maior pedaço (até 4 palavras) que é um produto conhecido.
+function encolher(produto) {
+  const ws = String(produto).split(/\s+/).filter(Boolean);
+  const liga = /^(de|do|da|dos|das|e|com|em|no|na|pra|pro|para)$/;
+  for (let len = Math.min(4, ws.length); len >= 1; len--) {
+    for (let s = 0; s + len <= ws.length; s++) {
+      const w = ws.slice(s, s + len), nw = w.map(function (p) { return norm(p).replace(/[^a-z0-9]/g, ''); });
+      if (liga.test(nw[0]) || liga.test(nw[nw.length - 1])) continue;
+      if (nw.some(function (p) { return CONVERSA.indexOf(p) >= 0 || TIRAR_PONTAS.indexOf(p) >= 0 || ENCHE.indexOf(p) >= 0; })) continue;
+      const t = w.join(' ');
+      if (ehProdutoConhecido(t)) return cap(t);
+    }
+  }
+  return null;
+}
 // Separa o que foi entendido em: produtos conhecidos, dúvidas (palavra nova) e palavrões.
 function separarLidos(lidos) {
   const r = { bons: [], duvida: [], feios: 0 };
   lidos.forEach(function (x) {
     const palavras = norm(x.produto).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
-    if (ehPalavrao(x.produto)) r.feios++;
-    else if (ehProdutoConhecido(x.produto)) r.bons.push(x);
-    else if (palavras.length > 4 || palavras.some(function (p) { return CONVERSA.indexOf(p) >= 0; })) r.feios++;
-    else r.duvida.push(x);
+    const conversa = palavras.length > 4 || palavras.some(function (p) { return CONVERSA.indexOf(p) >= 0; });
+    if (ehPalavrao(x.produto)) { r.feios++; return; }
+    if (!conversa) { (ehProdutoConhecido(x.produto) ? r.bons : r.duvida).push(x); return; }
+    // Frase com conversa no meio: fica só o pedaço que é produto ("tomate pra fazer molho hoje" -> Tomate)
+    const p = encolher(x.produto);
+    if (p) { const c = acharNoCatalogo(p); r.bons.push(Object.assign({}, x, { produto: c ? c.produto : p })); }
+    else r.feios++;
   });
   return r;
 }
