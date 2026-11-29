@@ -104,6 +104,15 @@
   .ouvidos .duvida .t { flex: 1; min-width: 0; }
   .ouvidos .duvida button { background: #FFD25E; color: #1F2A24; border-radius: 12px; padding: 8px 12px; font-size: 16px; flex: none; }
   .ouvidos .feio { opacity: .7; font-size: 17px; }
+  .ajudamic { position: fixed; inset: 0; z-index: 95; background: rgba(20,30,25,.6); display: none; align-items: flex-end; justify-content: center; }
+  .ajudamic.on { display: flex; }
+  .ajudamic-in { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--fundo); border-radius: 30px 30px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); }
+  .ajudamic-in h2 { font-size: 26px; margin: 4px 0 8px; text-align: center; font-weight: 900; }
+  .ajudamic-in .btn { margin-top: 10px; }
+  .aj-botoes { position: sticky; bottom: calc(-22px - env(safe-area-inset-bottom)); background: var(--fundo); padding: 8px 0 calc(22px + env(safe-area-inset-bottom)); margin-bottom: calc(-22px - env(safe-area-inset-bottom)); box-shadow: 0 -10px 12px -6px var(--fundo); }
+  .passos { counter-reset: p; list-style: none; padding: 0; margin: 10px 0 4px; }
+  .passos li { counter-increment: p; background: #fff; border-radius: 16px; padding: 12px 14px 12px 54px; margin: 8px 0; position: relative; font-size: 18px; line-height: 1.35; box-shadow: var(--sombra); }
+  .passos li::before { content: counter(p); position: absolute; left: 12px; top: 11px; width: 30px; height: 30px; border-radius: 50%; background: var(--azul); color: #fff; display: grid; place-items: center; font-weight: 900; }
   .ouvidos .rep { flex-wrap: wrap; }
   .ouvidos .rep .rep-btns { width: 100%; display: flex; gap: 8px; background: none; padding: 0; animation: none; }
   .ouvidos .rep .rep-btns button { flex: 1; padding: 10px 6px; font-size: 15px; }
@@ -300,6 +309,7 @@
 <div class="veu" id="veu" data-acao="fecharTudo"></div>
 <div class="gaveta" id="gaveta"></div>
 <div class="folha" id="folha"><div class="folha-in" id="folhaIn"></div></div>
+<div class="ajudamic" id="ajudaMic"><div class="ajudamic-in" id="ajudaMicIn"></div></div>
 <div class="toast" id="toast"><span id="toastTxt"></span></div>
 <canvas id="confete"></canvas>
 
@@ -411,7 +421,7 @@ const S = {
   code: guardado('mc_code', ''), nome: guardado('mc_nome', ''),
   tela: 'carregando', estado: { abertas: [], terminadas: [], catalogo: [] },
   lista: null, itens: [], resumo: null, fila: guardadoJSON('mc_fila', []), enviando: false, offline: false,
-  semVoz: guardado('mc_semvoz', '') === '1', falarRespostas: guardado('mc_falar', '1') === '1', folhaAberta: false,
+  semVoz: false, micBloqueado: false, falarRespostas: guardado('mc_falar', '1') === '1', folhaAberta: false,
   anotarPreco: guardado('mc_preco', '1') === '1', pessoas: guardadoJSON('mc_pessoas', []), passo: 'codigo', histTipo: 'Semanal'
 };
 const MODO = (window.google && google.script && google.script.run) ? 'google' : (API_URL ? 'url' : 'demo');
@@ -701,8 +711,67 @@ function lerPreco(texto) {
 /* ====================== VOZ ====================== */
 const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
+/* ---- microfone negado: como liberar ---- */
+// Nunca guardamos "microfone desligado": a cada toque no 🎤 o app tenta de novo,
+// então, depois que a pessoa libera nos ajustes do celular, volta a funcionar sozinho.
+function ambienteMic() {
+  const ua = navigator.userAgent || '';
+  return {
+    ios: /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1),
+    android: /Android/.test(ua),
+    instalado: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))
+  };
+}
+function passosMic(erro) {
+  const a = ambienteMic();
+  const li = function (t) { return '<li>' + t + '</li>'; };
+  let h = '';
+  if (a.ios) {
+    if (a.instalado) h += '<div class="aviso">📲 Você abriu pelo <b>ícone na tela inicial</b>. Para liberar, abra o endereço do app direto no <b>Safari</b>, siga os passos e depois volte ao ícone. Se não adiantar, apague o ícone e adicione de novo.</div>';
+    const dit = li('Ative o <b>Ditado</b>: <b>Ajustes</b> do iPhone → <b>Geral</b> → <b>Teclado</b> → ligue <b>Ativar Ditado</b>. O Safari precisa dele para entender a voz.');
+    h += '<ol class="passos">' + (erro === 'service-not-allowed' ? dit : '') +
+      li('No <b>Safari</b>, toque em <b>aA</b> (no canto esquerdo da barra de endereço) → <b>Ajustes do Site</b>.') +
+      li('Em <b>Microfone</b>, escolha <b>Permitir</b>.') +
+      li('Se não aparecer: <b>Ajustes</b> do iPhone → <b>Safari</b> (ou <b>Apps → Safari</b>) → <b>Microfone</b> → <b>Perguntar</b> ou <b>Permitir</b>.') +
+      (erro === 'service-not-allowed' ? '' : dit) + '</ol>';
+  } else if (a.android) {
+    h += '<ol class="passos">' + (a.instalado
+      ? li('Segure o <b>ícone do app</b> na tela → <b>Informações do app</b> → <b>Permissões</b> → <b>Microfone</b> → <b>Permitir</b>.')
+      : li('No <b>Chrome</b>, toque no ícone ao lado do endereço (🔒 ou ⚙️) → <b>Permissões</b>.') + li('Toque em <b>Microfone</b> → <b>Permitir</b>.')) + '</ol>';
+  } else {
+    h += '<ol class="passos">' + li('Clique no ícone à esquerda do endereço (🔒) → <b>Configurações do site</b>.') + li('Em <b>Microfone</b>, escolha <b>Permitir</b>.') + '</ol>';
+  }
+  return h + '<p class="dica">Depois de mudar, volte aqui e toque em <b>Testar agora</b>.</p>';
+}
+function abrirAjudaMic(erro, aoTeclado) {
+  S.tecladoCb = aoTeclado || null;
+  document.getElementById('ajudaMicIn').innerHTML = '<div class="alca"></div><h2>🎤 O microfone está bloqueado</h2>' +
+    '<p class="pergunta" style="text-align:center;margin:0">Sem querer, o celular pode ter negado.<br>É fácil liberar:</p>' + passosMic(erro) +
+    '<div class="aj-botoes"><div id="ajStatus" class="faixa" style="display:none"></div>' +
+    '<button class="btn btn-verde" data-acao="testarMic">🔄 Já liberei, testar agora</button>' +
+    '<div class="linha-btns">' + (S.tecladoCb ? '<button class="btn btn-branco" data-acao="ajudaTeclado">⌨️ Usar o teclado</button>' : '') +
+    '<button class="btn btn-branco" data-acao="fecharAjudaMic">Fechar</button></div></div>';
+  document.getElementById('ajudaMic').classList.add('on');
+}
+function micNegado(erro, aoTeclado) { S.micBloqueado = true; abrirAjudaMic(erro, aoTeclado); }
+// Liga o microfone por um instante só para ver se já está liberado.
+function testarMic(aoResultado) {
+  if (!Reconhecedor) { aoResultado('sem'); return; }
+  let r, fim = false;
+  const acabar = function (v) { if (fim) return; fim = true; try { r.abort(); } catch (e) {} aoResultado(v); };
+  try { r = new Reconhecedor(); } catch (e) { aoResultado('sem'); return; }
+  r.lang = 'pt-BR'; r.continuous = false;
+  r.onstart = function () { acabar('ok'); };
+  r.onerror = function (ev) {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') acabar('negado');
+    else if (ev.error !== 'aborted') acabar('erro');
+  };
+  setTimeout(function () { acabar('erro'); }, 25000); // dá tempo de responder à pergunta do celular
+  try { r.start(); } catch (e) { acabar('erro'); }
+}
+
 function ouvir(opcoes) {
-  if (!Reconhecedor || S.semVoz) { opcoes.semVoz && opcoes.semVoz(); return; }
+  if (!Reconhecedor) { opcoes.semVoz && opcoes.semVoz(); return; }
   const ov = document.getElementById('ouvindo');
   document.getElementById('ouvTitulo').textContent = opcoes.titulo || 'Pode falar!';
   document.getElementById('ouvDica').textContent = opcoes.dica || '';
@@ -715,7 +784,7 @@ function ouvir(opcoes) {
   try {
     rec = new Reconhecedor();
     rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    rec.onstart = function () { document.getElementById('ouvBola').classList.add('ativo'); };
+    rec.onstart = function () { S.micBloqueado = false; document.getElementById('ouvBola').classList.add('ativo'); };
     rec.onresult = function (ev) {
       let parcial = '';
       for (let k = ev.resultIndex; k < ev.results.length; k++) {
@@ -727,9 +796,7 @@ function ouvir(opcoes) {
     rec.onerror = function (ev) {
       terminou = true; ov.classList.remove('on');
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        aviso('🎤 O microfone não foi liberado. Use o teclado.');
-        S.semVoz = true; guardar('mc_semvoz', '1');
-        opcoes.semVoz && opcoes.semVoz();
+        micNegado(ev.error, opcoes.semVoz);
       } else if (ev.error === 'no-speech') aviso('🙉 Não ouvi nada. Toque e fale de novo.');
       else if (ev.error !== 'aborted') aviso('🎤 Não deu para ouvir. Tente de novo.');
     };
@@ -767,7 +834,7 @@ function fecharOuvir() {
 // Escuta seguida: a pessoa fala vários produtos, um depois do outro,
 // e cada um já entra na lista. Termina quando ela toca em "Terminei".
 function ouvirLista(aoOuvir, semVoz, aoFechar) {
-  if (!Reconhecedor || S.semVoz) { semVoz && semVoz(); return; }
+  if (!Reconhecedor) { semVoz && semVoz(); return; }
   const ov = document.getElementById('ouvindo'), txt = document.getElementById('ouvTexto'), lista = document.getElementById('ouvLista');
   document.getElementById('ouvTitulo').textContent = 'Pode falar!';
   document.getElementById('ouvDica').textContent = 'Fale os produtos e as quantidades, um depois do outro.';
@@ -784,7 +851,7 @@ function ouvirLista(aoOuvir, semVoz, aoFechar) {
     try { r = new Reconhecedor(); } catch (e) { S.ouvindoLista = false; fecharOuvir(); semVoz && semVoz(); return; }
     rec = r;
     r.lang = 'pt-BR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-    r.onstart = function () { document.getElementById('ouvBola').classList.add('ativo'); };
+    r.onstart = function () { S.micBloqueado = false; document.getElementById('ouvBola').classList.add('ativo'); };
     r.onresult = function (ev) {
       let parcial = '';
       for (let k = ev.resultIndex; k < ev.results.length; k++) {
@@ -795,9 +862,8 @@ function ouvirLista(aoOuvir, semVoz, aoFechar) {
     };
     r.onerror = function (ev) {
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        S.ouvindoLista = false; S.semVoz = true; guardar('mc_semvoz', '1');
-        aviso('🎤 O microfone não foi liberado. Use o teclado.');
-        S.aoFecharOuvir = null; fecharOuvir(); semVoz && semVoz();
+        S.ouvindoLista = false;
+        S.aoFecharOuvir = null; fecharOuvir(); micNegado(ev.error, semVoz);
       } else if (ev.error === 'no-speech') silencios++;
     };
     r.onend = function () {
@@ -1143,7 +1209,8 @@ const UI = {
       '<div class="rotulo">O app fala de volta o que entendeu?</div>' +
       '<div class="duas-op"><button class="' + (S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="1"><span class="e">🔊</span>Sim, falar</button>' +
       '<button class="' + (!S.falarRespostas ? 'on' : '') + '" data-acao="setFalar" data-v="0"><span class="e">🔇</span>Não, silêncio</button></div>' +
-      (S.semVoz ? '<div class="rotulo">O microfone está desligado no app.</div><button class="btn btn-branco" data-acao="ligarVoz">🎤 Tentar usar o microfone de novo</button>' : '') +
+      '<div class="rotulo">🎤 Microfone' + (S.micBloqueado ? ' <b style="color:var(--vermelho)">(bloqueado)</b>' : '') + '</div>' +
+      '<button class="btn btn-branco" data-acao="ajudaMicAjustes">🎤 Liberar o microfone / testar</button>' +
       '<div class="rotulo">👥 Pessoas da família</div>' + linhasPessoas() +
       '<button class="btn btn-branco" style="margin-top:8px" data-acao="addPessoaAjuste">➕ Adicionar pessoa</button>' +
       '<div class="linha-btns"><button class="btn btn-verde" data-acao="fecharFolha">✅ Pronto</button></div>' +
@@ -1151,7 +1218,27 @@ const UI = {
   },
   setPreco: function (d) { S.anotarPreco = d.v === '1'; guardar('mc_preco', d.v); UI.ajustes(); },
   setFalar: function (d) { S.falarRespostas = d.v === '1'; guardar('mc_falar', d.v); UI.ajustes(); },
-  ligarVoz: function () { S.semVoz = false; guardar('mc_semvoz', '0'); fecharFolha(); aviso('🎤 Microfone ligado de novo'); },
+  ajudaMicAjustes: function () { abrirAjudaMic('not-allowed', null); },
+  fecharAjudaMic: function () { document.getElementById('ajudaMic').classList.remove('on'); },
+  ajudaTeclado: function () {
+    const f = S.tecladoCb; S.tecladoCb = null;
+    document.getElementById('ajudaMic').classList.remove('on');
+    f && f();
+  },
+  testarMic: function () {
+    const st = document.getElementById('ajStatus'), mostrar = function (t) { st.style.display = ''; st.textContent = t; };
+    mostrar('⏳ Testando… se aparecer uma pergunta, toque em Permitir.');
+    testarMic(function (r) {
+      if (r === 'ok') {
+        S.micBloqueado = false;
+        document.getElementById('ajudaMic').classList.remove('on');
+        aviso('✅ Microfone liberado! Toque no 🎤 e fale.'); som('ok');
+        if (S.folhaAberta && document.querySelector('#folhaIn h2') && /Ajustes/.test(document.querySelector('#folhaIn h2').textContent)) UI.ajustes();
+      } else if (r === 'negado') mostrar('❌ Ainda está bloqueado. Siga os passos acima e toque de novo em Testar agora.');
+      else if (r === 'sem') mostrar('😕 Este navegador não entende voz. Use o teclado ou abra no Safari/Chrome.');
+      else mostrar('⚠️ Não deu para testar. Tente de novo.');
+    });
+  },
   sair: function () { fecharFolha(); S.code = ''; guardar('mc_code', ''); irSetup('codigo'); },
 
   /* ---- telas ---- */
